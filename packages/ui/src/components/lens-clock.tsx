@@ -1,5 +1,5 @@
 import { cn } from "@my-website/ui/lib/utils";
-import { useReducedMotion, useSpring } from "motion/react";
+import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 import * as React from "react";
 
 export interface LensClockProps {
@@ -41,22 +41,75 @@ const TIME_FORMAT: Intl.DateTimeFormatOptions = {
   hourCycle: "h23",
 };
 
+const DEFAULT_FORMATTER = new Intl.DateTimeFormat("en-US", TIME_FORMAT);
+
 function createFormatter(timeZone?: string) {
+  if (timeZone === undefined || timeZone === "") {
+    return DEFAULT_FORMATTER;
+  }
+
   try {
     return new Intl.DateTimeFormat("en-US", { ...TIME_FORMAT, timeZone });
   } catch {
     // Unknown zone: fall back to the viewer's own.
-    return new Intl.DateTimeFormat("en-US", TIME_FORMAT);
+    return DEFAULT_FORMATTER;
   }
 }
 
-function readTime(date: Date, formatter: Intl.DateTimeFormat) {
+interface TimeParts {
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+const SPOKE_ANGLES = Array.from({ length: 12 }, (_, i) => i * 30);
+
+const TICKS = Array.from({ length: 60 }, (_, i) => {
+  const rad = (i * 6 * Math.PI) / 180;
+
+  return {
+    i,
+    sin: Math.sin(rad),
+    cos: -Math.cos(rad),
+    isHour: i % 5 === 0,
+  };
+});
+
+const HOUR_LABELS = Array.from({ length: 12 }, (_, i) => {
+  const hour = i === 0 ? 12 : i;
+  const deg = i * 30;
+  const rad = (deg * Math.PI) / 180;
+  // Tangential labels that stay readable: tops point out on the upper
+  // half of the dial and in on the lower half.
+  const rotation = deg > 90 && deg < 270 ? deg - 180 : deg;
+
+  return {
+    hour,
+    x: Math.sin(rad) * LABEL_RADIUS,
+    y: -Math.cos(rad) * LABEL_RADIUS,
+    rotation,
+  };
+});
+
+function readTime(date: Date, formatter: Intl.DateTimeFormat): TimeParts {
   const parts = formatter.formatToParts(date);
 
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value ?? 0);
 
   return { hours: get("hour") % 24, minutes: get("minute"), seconds: get("second") };
+}
+
+function getFixedAngles(parts: TimeParts | null, live: boolean) {
+  if (live || parts === null) {
+    return { hour: null, minute: null, second: null };
+  }
+
+  return {
+    hour: ((parts.hours % 12) + parts.minutes / 60 + parts.seconds / 3600) * 30,
+    minute: (parts.minutes + parts.seconds / 60) * 6,
+    second: parts.seconds * 6,
+  };
 }
 
 type SpringOptions = Parameters<typeof useSpring>[1];
@@ -93,28 +146,19 @@ function useNow(fixed?: Date) {
 
   React.useEffect(() => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
-    let interval: ReturnType<typeof setInterval> | undefined;
 
     if (fixed === undefined) {
+      // Re-align each tick with the wall-clock second.
       const tick = () => {
         setNow(new Date());
+        timeout = setTimeout(tick, 1000 - (Date.now() % 1000));
       };
 
       tick();
-
-      // Align updates with the wall-clock second.
-      timeout = setTimeout(
-        () => {
-          tick();
-          interval = setInterval(tick, 1000);
-        },
-        1000 - (Date.now() % 1000),
-      );
     }
 
     return () => {
       clearTimeout(timeout);
-      clearInterval(interval);
     };
   }, [fixed]);
 
@@ -133,37 +177,23 @@ function pad(value: number) {
   return value.toString().padStart(2, "0");
 }
 
-export function LensClock({ timeZone, time, theme, className }: LensClockProps) {
-  const now = useNow(time);
-  const formatter = React.useMemo(() => createFormatter(timeZone), [timeZone]);
-  const parts = now ? readTime(now, formatter) : null;
-  const reduceMotion = useReducedMotion() ?? false;
-  const id = React.useId().replaceAll(":", "");
-
+function useClockHands(
+  now: Date | null,
+  parts: TimeParts | null,
+  live: boolean,
+  reduceMotion: boolean,
+) {
   const dialRef = React.useRef<SVGGElement>(null);
   const hourRef = React.useRef<SVGGElement>(null);
   const minuteRef = React.useRef<SVGGElement>(null);
   const secondRef = React.useRef<SVGGElement>(null);
 
-  const live = !time;
-
-  const target = parts
-    ? ((parts.hours % 12) + parts.minutes / 60 + parts.seconds / 3600) * 30
-    : null;
+  const fixedAngles = getFixedAngles(parts, live);
 
   // A fixed `time` springs into place; the live clock is drawn per frame below.
-  const hourAngle = useAngle(live ? null : target, reduceMotion, { stiffness: 70, damping: 18 });
-
-  const minuteAngle = useAngle(
-    !live && parts ? (parts.minutes + parts.seconds / 60) * 6 : null,
-    reduceMotion,
-    { stiffness: 90, damping: 18 },
-  );
-
-  const secondAngle = useAngle(!live && parts ? parts.seconds * 6 : null, reduceMotion, {
-    stiffness: 90,
-    damping: 18,
-  });
+  const hourAngle = useAngle(fixedAngles.hour, reduceMotion, { stiffness: 70, damping: 18 });
+  const minuteAngle = useAngle(fixedAngles.minute, reduceMotion, { stiffness: 90, damping: 18 });
+  const secondAngle = useAngle(fixedAngles.second, reduceMotion, { stiffness: 90, damping: 18 });
 
   const draw = React.useCallback((hour: number, minute: number, second: number) => {
     const rad = (hour * Math.PI) / 180;
@@ -175,36 +205,26 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
     secondRef.current?.setAttribute("transform", `rotate(${second})`);
   }, []);
 
-  React.useEffect(() => {
-    const update = () => {
-      draw(hourAngle.get(), minuteAngle.get(), secondAngle.get());
-    };
-
+  const syncFixedAngles = React.useCallback(() => {
     if (!live) {
-      update();
+      draw(hourAngle.get(), minuteAngle.get(), secondAngle.get());
     }
+  }, [live, draw, hourAngle, minuteAngle, secondAngle]);
 
-    const unsubscribe = live
-      ? []
-      : [
-          hourAngle.on("change", update),
-          minuteAngle.on("change", update),
-          secondAngle.on("change", update),
-        ];
+  useMotionValueEvent(hourAngle, "change", syncFixedAngles);
+  useMotionValueEvent(minuteAngle, "change", syncFixedAngles);
+  useMotionValueEvent(secondAngle, "change", syncFixedAngles);
 
-    return () => {
-      for (const fn of unsubscribe) {
-        fn();
-      }
-    };
-  }, [live, hourAngle, minuteAngle, secondAngle, draw]);
+  React.useEffect(() => {
+    syncFixedAngles();
+  }, [syncFixedAngles]);
 
   // Live: the time-zone wall clock is read once a second, and every frame in
   // between adds the device clock's elapsed milliseconds for a smooth sweep.
   const baseSeconds =
-    live && parts ? parts.hours * 3600 + parts.minutes * 60 + parts.seconds : null;
+    live && parts !== null ? parts.hours * 3600 + parts.minutes * 60 + parts.seconds : null;
 
-  const baseAt = live && now ? Math.floor(now.getTime() / 1000) * 1000 : null;
+  const baseAt = live && now !== null ? Math.floor(now.getTime() / 1000) * 1000 : null;
 
   React.useEffect(() => {
     let frame = 0;
@@ -227,39 +247,34 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
     };
   }, [baseSeconds, baseAt, reduceMotion, draw]);
 
-  const hours = parts?.hours ?? 0;
-  const minutes = parts?.minutes ?? 0;
+  return { dialRef, hourRef, minuteRef, secondRef };
+}
 
-  const ticks = React.useMemo(
-    () =>
-      Array.from({ length: 60 }, (_, i) => {
-        const deg = i * 6;
-        const rad = (deg * Math.PI) / 180;
-        const sin = Math.sin(rad);
-        const cos = -Math.cos(rad);
+interface ClockDialProps {
+  id: string;
+  hourRef: React.RefObject<SVGGElement | null>;
+  minuteRef: React.RefObject<SVGGElement | null>;
+  secondRef: React.RefObject<SVGGElement | null>;
+}
 
-        return { i, deg, sin, cos, isHour: i % 5 === 0 };
-      }),
-    [],
-  );
-
-  const dial = (
+function ClockDial({ id, hourRef, minuteRef, secondRef }: ClockDialProps) {
+  return (
     <>
       {/* Hairline spokes converging on the pivot */}
-      {Array.from({ length: 12 }, (_, i) => (
+      {SPOKE_ANGLES.map((angle) => (
         <line
-          key={i}
+          key={angle}
           x1={0}
           y1={0}
           x2={0}
           y2={-TICK_OUTER + 4}
-          transform={`rotate(${i * 30})`}
+          transform={`rotate(${angle})`}
           stroke={`url(#${id}-spoke)`}
           strokeWidth={0.18}
         />
       ))}
 
-      {ticks.map(({ i, sin, cos, isHour }) => {
+      {TICKS.map(({ i, sin, cos, isHour }) => {
         if (!isHour) {
           return (
             <line
@@ -299,30 +314,21 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
         );
       })}
 
-      {Array.from({ length: 12 }, (_, i) => {
-        const hour = i === 0 ? 12 : i;
-        const deg = i * 30;
-        const rad = (deg * Math.PI) / 180;
-        // Tangential labels that stay readable: tops point out on the upper
-        // half of the dial and in on the lower half.
-        const rotation = deg > 90 && deg < 270 ? deg - 180 : deg;
-
-        return (
-          <text
-            key={hour}
-            x={Math.sin(rad) * LABEL_RADIUS}
-            y={-Math.cos(rad) * LABEL_RADIUS}
-            transform={`rotate(${rotation} ${Math.sin(rad) * LABEL_RADIUS} ${-Math.cos(rad) * LABEL_RADIUS})`}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize={5.4}
-            fill="var(--lc-label)"
-            className="font-mono"
-          >
-            {hour}
-          </text>
-        );
-      })}
+      {HOUR_LABELS.map(({ hour, x, y, rotation }) => (
+        <text
+          key={hour}
+          x={x}
+          y={y}
+          transform={`rotate(${rotation} ${x} ${y})`}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={5.4}
+          fill="var(--lc-label)"
+          className="font-mono"
+        >
+          {hour}
+        </text>
+      ))}
 
       {/* Hour hand */}
       <g ref={hourRef}>
@@ -383,6 +389,84 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
       </g>
     </>
   );
+}
+
+function ClockDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <radialGradient
+        id={`${id}-spoke`}
+        gradientUnits="userSpaceOnUse"
+        cx={0}
+        cy={0}
+        r={TICK_OUTER}
+      >
+        <stop offset="0" stopColor="var(--lc-spoke)" stopOpacity={0.16} />
+        <stop offset="0.75" stopColor="var(--lc-spoke)" stopOpacity={0.03} />
+        <stop offset="1" stopColor="var(--lc-spoke)" stopOpacity={0} />
+      </radialGradient>
+      <radialGradient id={`${id}-pivot`} cx="0.35" cy="0.3" r="0.8">
+        <stop offset="0" stopColor="var(--lc-pivot-from)" />
+        <stop offset="1" stopColor="var(--lc-pivot-to)" />
+      </radialGradient>
+      <filter id={`${id}-hand-shadow`} x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx={0.5} dy={1.1} stdDeviation={0.9} floodColor="#000" floodOpacity={0.18} />
+      </filter>
+      {/* User-space region: straight 12/3/6/9 ticks have a zero-area bounding box */}
+      <filter
+        id={`${id}-lift`}
+        filterUnits="userSpaceOnUse"
+        x={-70}
+        y={-70}
+        width={140}
+        height={140}
+      >
+        <feDropShadow
+          dx={0.2}
+          dy={0.45}
+          stdDeviation={0.35}
+          floodColor="#000"
+          floodOpacity={0.14}
+        />
+      </filter>
+      <filter id={`${id}-defocus`} x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation={1.3} />
+      </filter>
+      {/* Shallow depth of field: sharp in the middle, soft toward the corners */}
+      <radialGradient id={`${id}-focus`} gradientUnits="userSpaceOnUse" cx={50} cy={50} r={71}>
+        <stop offset="0.55" stopColor="#fff" />
+        <stop offset="0.82" stopColor="#000" />
+      </radialGradient>
+      <radialGradient id={`${id}-blur`} gradientUnits="userSpaceOnUse" cx={50} cy={50} r={71}>
+        <stop offset="0.55" stopColor="#000" />
+        <stop offset="0.82" stopColor="#fff" stopOpacity={0.75} />
+      </radialGradient>
+      <mask id={`${id}-focus-mask`} maskUnits="userSpaceOnUse" x={0} y={0} width={100} height={100}>
+        <rect width={100} height={100} fill={`url(#${id}-focus)`} />
+      </mask>
+      <mask id={`${id}-blur-mask`} maskUnits="userSpaceOnUse" x={0} y={0} width={100} height={100}>
+        <rect width={100} height={100} fill={`url(#${id}-blur)`} />
+      </mask>
+    </defs>
+  );
+}
+
+export function LensClock({ timeZone, time, theme, className }: LensClockProps) {
+  const now = useNow(time);
+  const formatter = React.useMemo(() => createFormatter(timeZone), [timeZone]);
+  const parts = now ? readTime(now, formatter) : null;
+  const reduceMotion = useReducedMotion() ?? false;
+  const id = React.useId().replaceAll(":", "");
+
+  const { dialRef, hourRef, minuteRef, secondRef } = useClockHands(
+    now,
+    parts,
+    time === undefined,
+    reduceMotion,
+  );
+
+  const label =
+    parts === null ? "Clock" : `Clock showing ${pad(parts.hours)}:${pad(parts.minutes)}`;
 
   return (
     <div
@@ -395,91 +479,15 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
         className,
       )}
     >
-      <span className="sr-only">
-        {now === null ? "Clock" : `Clock showing ${pad(hours)}:${pad(minutes)}`}
-      </span>
+      <span className="sr-only">{label}</span>
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden="true">
-        <defs>
-          <radialGradient
-            id={`${id}-spoke`}
-            gradientUnits="userSpaceOnUse"
-            cx={0}
-            cy={0}
-            r={TICK_OUTER}
-          >
-            <stop offset="0" stopColor="var(--lc-spoke)" stopOpacity={0.16} />
-            <stop offset="0.75" stopColor="var(--lc-spoke)" stopOpacity={0.03} />
-            <stop offset="1" stopColor="var(--lc-spoke)" stopOpacity={0} />
-          </radialGradient>
-          <radialGradient id={`${id}-pivot`} cx="0.35" cy="0.3" r="0.8">
-            <stop offset="0" stopColor="var(--lc-pivot-from)" />
-            <stop offset="1" stopColor="var(--lc-pivot-to)" />
-          </radialGradient>
-          <filter id={`${id}-hand-shadow`} x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow
-              dx={0.5}
-              dy={1.1}
-              stdDeviation={0.9}
-              floodColor="#000"
-              floodOpacity={0.18}
-            />
-          </filter>
-          {/* User-space region: straight 12/3/6/9 ticks have a zero-area bounding box */}
-          <filter
-            id={`${id}-lift`}
-            filterUnits="userSpaceOnUse"
-            x={-70}
-            y={-70}
-            width={140}
-            height={140}
-          >
-            <feDropShadow
-              dx={0.2}
-              dy={0.45}
-              stdDeviation={0.35}
-              floodColor="#000"
-              floodOpacity={0.14}
-            />
-          </filter>
-          <filter id={`${id}-defocus`} x="-10%" y="-10%" width="120%" height="120%">
-            <feGaussianBlur stdDeviation={1.3} />
-          </filter>
-          {/* Shallow depth of field: sharp in the middle, soft toward the corners */}
-          <radialGradient id={`${id}-focus`} gradientUnits="userSpaceOnUse" cx={50} cy={50} r={71}>
-            <stop offset="0.55" stopColor="#fff" />
-            <stop offset="0.82" stopColor="#000" />
-          </radialGradient>
-          <radialGradient id={`${id}-blur`} gradientUnits="userSpaceOnUse" cx={50} cy={50} r={71}>
-            <stop offset="0.55" stopColor="#000" />
-            <stop offset="0.82" stopColor="#fff" stopOpacity={0.75} />
-          </radialGradient>
-          <mask
-            id={`${id}-focus-mask`}
-            maskUnits="userSpaceOnUse"
-            x={0}
-            y={0}
-            width={100}
-            height={100}
-          >
-            <rect width={100} height={100} fill={`url(#${id}-focus)`} />
-          </mask>
-          <mask
-            id={`${id}-blur-mask`}
-            maskUnits="userSpaceOnUse"
-            x={0}
-            y={0}
-            width={100}
-            height={100}
-          >
-            <rect width={100} height={100} fill={`url(#${id}-blur)`} />
-          </mask>
-        </defs>
+        <ClockDefs id={id} />
 
-        {now && (
+        {now !== null && (
           <>
             <g mask={`url(#${id}-focus-mask)`}>
               <g id={`${id}-dial`} ref={dialRef}>
-                {dial}
+                <ClockDial id={id} hourRef={hourRef} minuteRef={minuteRef} secondRef={secondRef} />
               </g>
             </g>
             <g mask={`url(#${id}-blur-mask)`} filter={`url(#${id}-defocus)`}>

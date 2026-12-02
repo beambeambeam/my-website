@@ -1,5 +1,6 @@
 import { cn } from "@my-website/ui/lib/utils";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LazyMotion, domAnimation } from "motion/react";
+import * as m from "motion/react-m";
 import { useState } from "react";
 
 import { PixelatedTextSwap } from "@/components/pixelated/text-swap";
@@ -21,71 +22,73 @@ export const LibsToolsCard = () => {
   const [hovered, setHovered] = useState<HoveredTool | null>(null);
 
   return (
-    <div>
-      <h2 className="sr-only">Libs &amp; Tools</h2>
-      <div className="grid md:grid-cols-[max-content_minmax(0,1fr)]">
-        <div className="flex w-fit flex-col gap-1 px-4 py-3 sm:px-6">
-          <p className="text-xs text-muted-foreground uppercase">I work a lot with</p>
-          <div
-            aria-hidden="true"
-            className="grid h-7 overflow-hidden font-serif text-lg font-bold whitespace-nowrap"
-          >
-            {toolNames.map((name) => (
-              <span key={name} className="invisible col-start-1 row-start-1">
-                {name.replaceAll(" ", "-")}
-              </span>
-            ))}
-            <div className="col-start-1 row-start-1">
-              <AnimatePresence mode="wait">
-                <PixelatedTextSwap
-                  key={hovered?.tool.name ?? "default"}
-                  text={(hovered?.tool.name ?? "these tools").replaceAll(" ", "-")}
-                  color={hovered?.tool.color}
-                />
-              </AnimatePresence>
+    <LazyMotion features={domAnimation} strict>
+      <div>
+        <h2 className="sr-only">Libs &amp; Tools</h2>
+        <div className="grid md:grid-cols-[max-content_minmax(0,1fr)]">
+          <div className="flex w-fit flex-col gap-1 px-4 py-3 sm:px-6">
+            <p className="text-xs text-muted-foreground uppercase">I work a lot with</p>
+            <div
+              aria-hidden="true"
+              className="grid h-7 overflow-hidden font-serif text-lg font-bold whitespace-nowrap"
+            >
+              {toolNames.map((name) => (
+                <span key={name} className="invisible col-start-1 row-start-1">
+                  {name.replaceAll(" ", "-")}
+                </span>
+              ))}
+              <div className="col-start-1 row-start-1">
+                <AnimatePresence mode="wait">
+                  <PixelatedTextSwap
+                    key={hovered?.tool.name ?? "default"}
+                    text={(hovered?.tool.name ?? "these tools").replaceAll(" ", "-")}
+                    color={hovered?.tool.color}
+                  />
+                </AnimatePresence>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="flex flex-col border-t md:border-t-0 md:border-l">
-          {toolCategories.map((category) => (
-            <div
-              key={category.label}
-              className="flex flex-col gap-1.5 border-b px-4 py-3 last:border-b-0 sm:px-6"
-            >
-              <h3
-                className={cn(
-                  "text-xs transition-opacity duration-200",
-                  hovered !== null && hovered.category !== category.label && "opacity-30",
-                )}
+          <div className="flex flex-col border-t md:border-t-0 md:border-l">
+            {toolCategories.map((category) => (
+              <div
+                key={category.label}
+                className="flex flex-col gap-1.5 border-b px-4 py-3 last:border-b-0 sm:px-6"
               >
-                {category.label}
-              </h3>
-              <ul className="flex flex-wrap gap-3">
-                {category.tools.map((tool) => (
-                  <motion.li
-                    key={tool.name}
-                    className={cn(
-                      "size-8 transition-opacity duration-200",
-                      hovered !== null && hovered.tool.name !== tool.name && "opacity-30",
-                    )}
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.15 }}
-                    onHoverStart={() => {
-                      setHovered({ category: category.label, tool });
-                    }}
-                    onHoverEnd={() => {
-                      setHovered(null);
-                    }}
-                  >
-                    <span className="sr-only">{tool.name}</span>
-                    <PixelatedLogo tool={tool} active={hovered?.tool.name === tool.name} />
-                  </motion.li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                <h3
+                  className={cn(
+                    "text-xs transition-opacity duration-200",
+                    hovered !== null && hovered.category !== category.label && "opacity-30",
+                  )}
+                >
+                  {category.label}
+                </h3>
+                <ul className="flex flex-wrap gap-3">
+                  {category.tools.map((tool) => (
+                    <m.li
+                      key={tool.name}
+                      className={cn(
+                        "size-8 transition-opacity duration-200",
+                        hovered !== null && hovered.tool.name !== tool.name && "opacity-30",
+                      )}
+                      whileHover={{ scale: 1.1 }}
+                      transition={{ duration: 0.15 }}
+                      onHoverStart={() => {
+                        setHovered({ category: category.label, tool });
+                      }}
+                      onHoverEnd={() => {
+                        setHovered(null);
+                      }}
+                    >
+                      <span className="sr-only">{tool.name}</span>
+                      <PixelatedLogo tool={tool} active={hovered?.tool.name === tool.name} />
+                    </m.li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </LazyMotion>
   );
 };
