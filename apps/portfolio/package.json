@@ -23,7 +23,7 @@
     "next-themes": "catalog:",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "simple-icons": "^16.38.1",
+    "simple-icons": "^16.39.0",
     "sonner": "catalog:",
     "varlock": "catalog:",
     "zod": "catalog:"
@@ -31,15 +31,15 @@
   "devDependencies": {
     "@my-website/config": "workspace:*",
     "@tanstack/react-router-devtools": "^1.167.4",
-    "@tanstack/router-plugin": "^1.169.0",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@tanstack/router-plugin": "^1.170.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "postcss": "^8.5.30",
+    "postcss": "^8.5.34",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.169.1"
   }
 }
