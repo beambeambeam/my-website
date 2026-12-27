@@ -1,3 +1,4 @@
+import { cn } from "@my-website/ui/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 
@@ -87,17 +88,25 @@ const HomeComponent = () => {
           {snowing && <SnowBank rows={4} />}
         </div>
       </div>
-      {!greetingInView && (
-        <>
-          <GradualBlur
-            position="top"
-            height="6rem"
-            tint="color-mix(in oklab, var(--background) 60%, transparent)"
-            className="fixed inset-x-0 top-0 z-10 xl:hidden"
-          />
-          <ProfileBar {...profile} className="fixed inset-x-0 top-0 z-10 xl:hidden" />
-        </>
-      )}
+      {/* The blur only slides. Opacity on a parent turns its backdrop filter off. */}
+      <GradualBlur
+        position="top"
+        height="6rem"
+        tint="color-mix(in oklab, var(--background) 60%, transparent)"
+        className={cn(
+          "fixed inset-x-0 top-0 z-10 transition-[translate,visibility] ease-out motion-reduce:transition-none xl:hidden",
+          greetingInView ? "invisible -translate-y-full duration-150" : "duration-200",
+        )}
+      />
+      <ProfileBar
+        {...profile}
+        className={cn(
+          "fixed inset-x-0 top-0 z-10 transition-[opacity,translate,visibility] ease-out xl:hidden",
+          greetingInView
+            ? "invisible opacity-0 duration-150 motion-safe:-translate-y-2"
+            : "duration-200",
+        )}
+      />
       {snowing && <Snowfall />}
     </main>
   );

@@ -4,14 +4,11 @@ import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
 import { sweep } from "@/lib/pixel-sweep";
-import type { SweepSource } from "@/lib/pixel-sweep";
+import type { SweepDirection, SweepSource } from "@/lib/pixel-sweep";
 
 interface PixelatedSwapProps {
   children: ReactNode;
-  /**
-   * Returns the shape that the pixel blocks follow. Keep it stable, a new function replays the
-   * sweep.
-   */
+  /** Returns the shape that the pixel blocks follow. Keep it stable between renders. */
   getSource: (element: HTMLElement) => Promise<SweepSource>;
   /** Width of each pixel step zone, as a multiple of the source unit. */
   stepSize: number;
@@ -24,7 +21,8 @@ interface PixelatedSwapProps {
 
 /**
  * Builds its content up from bottom to top in colored pixel blocks. Inside `AnimatePresence`, it
- * also breaks the content into pixels from bottom to top on exit.
+ * also breaks the content into pixels from bottom to top on exit. A change halfway turns the sweep
+ * around from where it is.
  */
 export const PixelatedSwap = ({
   children,
@@ -38,6 +36,9 @@ export const PixelatedSwap = ({
   const safeToRemoveRef = useRef(safeToRemove);
   const contentRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** Share of the content that shows, from 0 to 1. */
+  const progressRef = useRef(0);
+  const directionRef = useRef<SweepDirection>("up");
   const reduceMotion = useReducedMotion() === true;
 
   useEffect(() => {
@@ -52,18 +53,32 @@ export const PixelatedSwap = ({
       safeToRemoveRef.current?.();
     };
 
-    if (!isPresent && (reduceMotion || content === null || canvas === null)) {
+    const from = progressRef.current;
+    const isSettled = from === (isPresent ? 1 : 0);
+
+    if (!isPresent && (isSettled || reduceMotion || content === null || canvas === null)) {
       remove();
     }
 
+    // Only a full sweep picks a new direction. A partial one goes back the way it came.
+    if (from === 0) {
+      directionRef.current = "up";
+    } else if (from === 1) {
+      directionRef.current = "down";
+    }
+
     const stop =
-      !reduceMotion && content !== null && canvas !== null
+      !isSettled && !reduceMotion && content !== null && canvas !== null
         ? sweep(content, canvas, {
             getSource: async () => await getSource(content),
-            direction: isPresent ? "up" : "down",
+            direction: directionRef.current,
             reverse: !isPresent,
+            from,
             duration: isPresent ? inDuration : outDuration,
             stepSize,
+            onUpdate: (progress) => {
+              progressRef.current = progress;
+            },
             onComplete: isPresent ? undefined : remove,
           })
         : null;

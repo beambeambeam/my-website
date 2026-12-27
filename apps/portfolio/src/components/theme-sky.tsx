@@ -253,9 +253,10 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
         onClick={toggle}
         className="peer absolute inset-[22%] z-10 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
+      {/* `!` keeps the release smooth, because next-themes turns transitions off on a switch. */}
       <div
         className={cn(
-          "absolute inset-0 -z-10 transition-transform duration-300 peer-hover:scale-105",
+          "absolute inset-0 -z-10 transition-transform! duration-300 peer-active:duration-150 motion-safe:peer-hover:scale-105 motion-safe:peer-active:scale-[0.97]",
           reflected && "opacity-40",
         )}
       >

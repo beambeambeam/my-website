@@ -119,7 +119,7 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
       aria-label={label}
       onClick={toggle}
       className={cn(
-        "flex size-8 items-center justify-center text-foreground transition-colors hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        "flex size-8 items-center justify-center text-foreground transition-[color,scale] duration-150 hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-safe:active:scale-95",
         className,
       )}
     >
