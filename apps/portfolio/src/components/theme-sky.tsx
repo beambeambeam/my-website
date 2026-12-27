@@ -255,7 +255,7 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
       />
       <div
         className={cn(
-          "absolute inset-0 -z-10 transition-transform duration-300 peer-hover:scale-105",
+          "absolute inset-0 -z-10 transition-transform duration-300 motion-safe:peer-hover:scale-105",
           reflected && "opacity-40",
         )}
       >

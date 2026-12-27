@@ -1,5 +1,5 @@
 import { cn } from "@my-website/ui/lib/utils";
-import { AnimatePresence, LazyMotion, domAnimation } from "motion/react";
+import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useState } from "react";
 
@@ -21,6 +21,7 @@ const toolNames = [
 
 export const LibsToolsCard = () => {
   const [hovered, setHovered] = useState<HoveredTool | null>(null);
+  const reduceMotion = useReducedMotion() === true;
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -71,7 +72,7 @@ export const LibsToolsCard = () => {
                         "size-8 transition-opacity duration-200",
                         hovered !== null && hovered.tool.name !== tool.name && "opacity-30",
                       )}
-                      whileHover={{ scale: 1.1 }}
+                      whileHover={reduceMotion ? undefined : { scale: 1.1 }}
                       transition={{ duration: 0.15 }}
                       onHoverStart={() => {
                         setHovered({ category: category.label, tool });
