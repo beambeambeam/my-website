@@ -1,3 +1,4 @@
+import { cn } from "@my-website/ui/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { AnimatePresence } from "motion/react";
 import { useRef } from "react";
@@ -15,6 +16,9 @@ import { Twist } from "@/components/textures/twist";
 import { ExperienceCard } from "@/features/experience/card";
 import { LibsToolsCard } from "@/features/lib-tools/card";
 import { LocalTimeCard } from "@/features/local-time/card";
+import { isSnowSeason } from "@/features/snow/season";
+import { SnowBank } from "@/features/snow/snow-bank";
+import { Snowfall } from "@/features/snow/snowfall";
 import { useInView } from "@/hooks/use-in-view";
 
 const profile = {
@@ -22,6 +26,8 @@ const profile = {
   title: "Software & Design Engineer",
   avatarSrc: "/statics/placeholder/avatar.svg",
 };
+
+const snowing = isSnowSeason(new Date());
 
 const AVATAR_VARS =
   "[--avatar:round(max(18rem,18cqw),1px)] [--col:calc((100cqw-var(--avatar)-8px)/8)] [--greeting-h:calc(var(--avatar)-var(--col)-3.5px)]";
@@ -34,11 +40,12 @@ const HomeComponent = () => {
 
   return (
     <main className={AVATAR_VARS}>
-      <div className="mx-auto w-full max-w-10xl border-x">
+      {/* The padding keeps the snow on the footer clear of the last block. */}
+      <div className={cn("mx-auto w-full max-w-10xl border-x", snowing && "pb-9")}>
         <div className="@container grid lg:grid-cols-[max-content_minmax(0,1fr)]">
           <header
             ref={headerRef}
-            className="mt-8 flex min-w-0 self-start border-t max-lg:items-center lg:sticky lg:top-0 lg:w-(--avatar) lg:flex-col"
+            className="relative mt-8 flex min-w-0 self-start border-t max-lg:items-center lg:sticky lg:top-0 lg:w-(--avatar) lg:flex-col"
           >
             <ProfileAvatar
               src={profile.avatarSrc}
@@ -62,6 +69,7 @@ const HomeComponent = () => {
               </AnimatePresence>
               <ProfileLinks className="mt-2" />
             </div>
+            {snowing && <SnowBank rows={9} />}
           </header>
           <div className="min-w-0 lg:border-l">
             <Grid className="lg:mt-8">
@@ -77,10 +85,11 @@ const HomeComponent = () => {
                 </h2>
               </Block>
               {/* A gutter keeps the grid lines visible beside the dark night sky. */}
-              <Block cols={2} className="p-px">
+              <Block cols={2} className="relative p-px">
                 <PixelatedBlockReveal>
                   <LocalTimeCard />
                 </PixelatedBlockReveal>
+                {snowing && <SnowBank rows={6} />}
               </Block>
               {/* Empty space beside the content. Hidden below md. */}
               <Block cols={2} className="py-1.5 max-md:hidden">
@@ -103,7 +112,10 @@ const HomeComponent = () => {
           </div>
         </div>
       </div>
-      <Footer name="Beam" />
+      <div className="relative">
+        <Footer name="Beam" />
+        {snowing && <SnowBank rows={9} />}
+      </div>
       {!headerInView && (
         <>
           <GradualBlur
@@ -115,6 +127,7 @@ const HomeComponent = () => {
           <ProfileBar {...profile} className="fixed inset-x-0 top-0 z-10 lg:hidden" />
         </>
       )}
+      {snowing && <Snowfall />}
     </main>
   );
 };
