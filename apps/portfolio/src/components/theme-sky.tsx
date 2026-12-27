@@ -1,5 +1,6 @@
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence } from "motion/react";
+import { useMemo } from "react";
 
 import { PixelatedSwap } from "@/components/pixelated/swap";
 import { useThemeSwitch } from "@/components/theme-toggle";
@@ -15,7 +16,7 @@ type Rgba = [number, number, number, number];
 /** Paints one pixel from its cell coordinates, or returns null for a clear pixel. */
 type Painter = (x: number, y: number) => Rgba | null;
 
-/** Ordered dither thresholds, so glows fade in pixel steps instead of smooth alpha. */
+/** Ordered dither thresholds, so colors blend in pixel steps instead of smooth gradients. */
 const BAYER = [
   [0, 8, 2, 10],
   [12, 4, 14, 6],
@@ -34,48 +35,61 @@ const hash = (x: number, y: number) => {
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 
-const hex = (color: string, alpha = 1): Rgba => [
+const hex = (color: string): Rgba => [
   Number.parseInt(color.slice(1, 3), 16),
   Number.parseInt(color.slice(3, 5), 16),
   Number.parseInt(color.slice(5, 7), 16),
-  Math.round(alpha * 255),
+  255,
 ];
 
 /** Picks a palette band for `value` in [0, 1]. */
 const band = (palette: string[], value: number) =>
   palette[Math.min(palette.length - 1, Math.floor(clamp(value) * palette.length))];
 
-/** A halo around a disc, in a few dithered alpha steps. */
-const glow = (x: number, y: number, distance: number, radius: number, reach: number) => {
-  const strength = 1 - (distance - radius) / reach;
+const SUN_RADIUS = GRID * 0.25;
+const SUN_PALETTE = ["#ffd65c", "#ffc042", "#ffa436", "#f98235", "#e95f35", "#d1463a"];
 
-  if (strength <= 0) {
-    return 0;
-  }
+/** Direction the color deepens. The tilt puts the light at the top left, as on the moon. */
+const FADE_ANGLE = Math.PI * 0.35;
 
-  const steps = 4;
-  const level = Math.floor(strength ** 2 * steps + dither(x, y) - 0.5);
+/** Distance from the center where the fade ends, in cells. It reaches into the rays. */
+const FADE_RADIUS = GRID * 0.34;
 
-  return Math.max(level, 0) / steps;
-};
+/** Share of each color band that dithers into the next. Below 1 leaves a strip of flat color. */
+const FADE_BLEND = 0.8;
 
-const SUN_RADIUS = GRID * 0.27;
-const SUN_PALETTE = ["#fffbea", "#fff1a8", "#ffd75e", "#ffb238", "#f2891e"];
-const SUN_GLOW = "#ffb238";
+/** Eight bars, like the rays of the small toggle glyph. Sizes are in cells. */
+const RAY_STEP = Math.PI / 4;
+const RAY_START = 18.5;
+const RAY_END = 25;
+const RAY_HALF_WIDTH = 2;
 
-/** A bright disc that darkens toward its edge, with granulation and a warm halo. */
+/** How far the fade has gone at an offset from the center, from 0 (gold) to 1 (red). */
+const getFade = (dx: number, dy: number) =>
+  ((dx * Math.cos(FADE_ANGLE) + dy * Math.sin(FADE_ANGLE)) / FADE_RADIUS + 1) / 2;
+
+/** A disc with rays. One dithered fade from gold to red runs across the whole shape. */
 const paintSun: Painter = (x, y) => {
-  const distance = Math.hypot(x + 0.5 - CENTER, y + 0.5 - CENTER);
+  const dx = x + 0.5 - CENTER;
+  const dy = y + 0.5 - CENTER;
 
-  if (distance <= SUN_RADIUS) {
-    const edge = (distance / SUN_RADIUS) ** 2.2;
+  if (Math.hypot(dx, dy) <= SUN_RADIUS) {
+    const offset = ((dither(x, y) - 0.5) * FADE_BLEND) / SUN_PALETTE.length;
 
-    return hex(band(SUN_PALETTE, edge + (hash(x, y) - 0.5) * 0.18));
+    return hex(band(SUN_PALETTE, getFade(dx, dy) + offset));
   }
 
-  const alpha = glow(x, y, distance, SUN_RADIUS, CENTER - SUN_RADIUS) * 0.7;
+  const angle = Math.round(Math.atan2(dy, dx) / RAY_STEP) * RAY_STEP;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const along = dx * cos + dy * sin;
+  const across = dy * cos - dx * sin;
 
-  return alpha > 0 ? hex(SUN_GLOW, alpha) : null;
+  if (along < RAY_START || along > RAY_END || Math.abs(across) > RAY_HALF_WIDTH) {
+    return null;
+  }
+
+  // A ray is too small to dither, so it takes the color at its base.
+  return hex(band(SUN_PALETTE, getFade(cos * RAY_START, sin * RAY_START)));
 };
 
 const MOON_RADIUS = GRID * 0.25;
@@ -139,10 +153,59 @@ const paintMoon: Painter = (x, y) => {
   return hex(band(MOON_PALETTE, shade + (hash(x, y) - 0.5) * 0.08));
 };
 
-/** Paints the image once and returns it as a data URL. */
-const paint = (painter: Painter) => {
+/** Frames in one loop of the water ripple. Matches the steps of `animate-ripple`. */
+const RIPPLE_FRAMES = 32;
+
+const TURN = Math.PI * 2;
+
+/** A drop that lands on the water in each loop. Sizes are in cells. */
+const DROP = { x: CENTER - 5, y: CENTER + 4, reach: 32, ringGap: 5, ringHalfWidth: 0.6 };
+
+/** How far the water bends the image, in cells: out from the drop, and in a slow sway. */
+const PUSH = 0.6;
+const SWAY = 0.5;
+
+/**
+ * Turns a painter into its reflection in a pond, seen from straight above. The image wobbles in all
+ * directions while two rings spread from a drop. A ring cuts through the body and takes `ringColor`
+ * on open water. The frames sit side by side, and every wave makes one whole turn over them, so the
+ * loop has no seam.
+ */
+const reflect =
+  (painter: Painter, ringColor: string): Painter =>
+  (x, y) => {
+    const time = Math.floor(x / GRID) / RIPPLE_FRAMES;
+    const column = x % GRID;
+    const dx = column + 0.5 - DROP.x;
+    const dy = y + 0.5 - DROP.y;
+    const distance = Math.hypot(dx, dy);
+    const push = Math.sin(TURN * (distance / 9 - time)) * PUSH;
+    const swayX = Math.sin(TURN * (y / 15 + time)) * SWAY;
+    const swayY = Math.sin(TURN * (column / 17 - time)) * SWAY;
+    const fromX = Math.round(column + (dx / distance) * push + swayX);
+    const fromY = Math.round(y + (dy / distance) * push + swayY);
+    const isInside = Math.min(fromX, fromY) >= 0 && Math.max(fromX, fromY) < GRID;
+    const color = isInside ? painter(fromX, fromY) : null;
+
+    const front = time * DROP.reach;
+
+    const isOnRing = [front, front - DROP.ringGap].some(
+      (radius) => radius > 0 && Math.abs(distance - radius) < DROP.ringHalfWidth,
+    );
+
+    // The rings lose more and more cells as they spread, and are gone when the loop restarts.
+    if (!isOnRing || dither(column, y) < time * 1.3 - 0.3) {
+      return color;
+    }
+
+    return color === null ? hex(ringColor) : null;
+  };
+
+/** Paints `frames` images side by side and returns them as one data URL. */
+const paint = (painter: Painter, frames = 1) => {
   const canvas = document.createElement("canvas");
-  canvas.width = GRID;
+  const width = GRID * frames;
+  canvas.width = width;
   canvas.height = GRID;
   const ctx = canvas.getContext("2d");
 
@@ -150,10 +213,10 @@ const paint = (painter: Painter) => {
     return "";
   }
 
-  const image = ctx.createImageData(GRID, GRID);
+  const image = ctx.createImageData(width, GRID);
 
-  for (let index = 0; index < GRID * GRID; index += 1) {
-    const color = painter(index % GRID, Math.floor(index / GRID));
+  for (let index = 0; index < width * GRID; index += 1) {
+    const color = painter(index % width, Math.floor(index / width));
 
     if (color !== null) {
       image.data.set(color, index * 4);
@@ -168,35 +231,50 @@ const paint = (painter: Painter) => {
 /** Base pixel block size in px. The finest blocks match the pixels of the painted image. */
 const SWEEP_UNIT = 60;
 
-const createBody = (painter: Painter) => {
-  const src = paint(painter);
+const createBody = (painter: Painter, ringColor: string, reflected: boolean) => {
+  const shown = reflected ? reflect(painter, ringColor) : painter;
+  // The pixel blocks trace one frame.
+  const still = paint(shown);
 
   return {
-    src,
-    getSource: async () => ({ ...(await getImageSource(src)), unit: SWEEP_UNIT }),
+    src: reflected ? paint(shown, RIPPLE_FRAMES) : still,
+    getSource: async () => ({ ...(await getImageSource(still)), unit: SWEEP_UNIT }),
   };
 };
-
-const BODIES = { sun: createBody(paintSun), moon: createBody(paintMoon) };
 
 /**
  * Large pixel sun by day and moon at night, drawn behind the page so grid lines cross it. A click
  * switches the theme. The old body breaks into pixels, then the new one builds up from pixels.
+ * `reflected` shows the body as a rippling reflection in a pond.
  */
-export const ThemeSky = ({ className }: { className?: string }) => {
+export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
   const { glyph, label, toggle } = useThemeSwitch();
-  const { src, getSource } = BODIES[glyph];
+
+  const bodies = useMemo(
+    () => ({
+      sun: createBody(paintSun, SUN_PALETTE[2], reflected),
+      moon: createBody(paintMoon, MOON_PALETTE[2], reflected),
+    }),
+    [reflected],
+  );
+
+  const { src, getSource } = bodies[glyph];
 
   return (
-    <div className={cn("size-72", className)}>
-      {/* Above the page, so it takes clicks. Covers only the disc, not the halo. */}
+    <div className="absolute top-2 right-6 size-72 max-xl:hidden">
+      {/* Above the page, so it takes clicks. Covers only the disc, not the rays. */}
       <button
         type="button"
         aria-label={label}
         onClick={toggle}
-        className="peer absolute inset-[22%] z-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="peer absolute inset-[22%] z-10 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
-      <div className="absolute inset-0 -z-10 transition-transform duration-300 peer-hover:scale-105">
+      <div
+        className={cn(
+          "absolute inset-0 -z-10 transition-transform duration-300 peer-hover:scale-105",
+          reflected && "opacity-40",
+        )}
+      >
         <AnimatePresence mode="wait">
           <PixelatedSwap
             key={glyph}
@@ -206,7 +284,17 @@ export const ThemeSky = ({ className }: { className?: string }) => {
             outDuration={0.4}
             className="size-full"
           >
-            <img src={src} alt="" className="size-full [image-rendering:pixelated]" />
+            {reflected ? (
+              <span
+                className="motion-safe:animate-ripple block size-full [image-rendering:pixelated]"
+                style={{
+                  backgroundImage: `url(${src})`,
+                  backgroundSize: `${RIPPLE_FRAMES * 100}% 100%`,
+                }}
+              />
+            ) : (
+              <img src={src} alt="" className="size-full [image-rendering:pixelated]" />
+            )}
           </PixelatedSwap>
         </AnimatePresence>
       </div>

@@ -10,6 +10,7 @@ import { PixelatedTextReveal } from "@/components/pixelated/text-reveal";
 import { ProfileAvatar } from "@/components/profile/avatar";
 import { ProfileBar } from "@/components/profile/bar";
 import { ProfileLinks } from "@/components/profile/links";
+import { ThemeSky } from "@/components/theme-sky";
 import { ExperienceCard } from "@/features/experience/card";
 import { LibsToolsCard } from "@/features/lib-tools/card";
 import { LocalTimeCard } from "@/features/local-time/card";
@@ -32,6 +33,7 @@ const HomeComponent = () => {
 
   return (
     <main>
+      <ThemeSky />
       {/* The side borders run the full page height, past the grid and the footer. */}
       <div className="mx-auto flex min-h-dvh w-full max-w-340 flex-col border-x pt-8">
         <Grid className="relative">
