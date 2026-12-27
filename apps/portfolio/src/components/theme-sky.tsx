@@ -267,7 +267,7 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
         type="button"
         aria-label={label}
         onClick={toggle}
-        className="peer absolute inset-[22%] z-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="peer absolute inset-[22%] z-10 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
       <div
         className={cn(
