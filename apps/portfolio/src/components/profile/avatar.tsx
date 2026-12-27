@@ -8,11 +8,11 @@ interface ProfileAvatarProps {
   className?: string;
 }
 
-/** A square image that fills its parent's width. */
+/** A square image as wide as its parent. It grows to cover a taller parent. */
 export const ProfileAvatar = ({ src, alt, fallback, className }: ProfileAvatarProps) => (
   <Avatar
     className={cn(
-      "aspect-square size-auto w-full rounded-none after:rounded-none after:border-0",
+      "aspect-square size-full rounded-none after:rounded-none after:border-0",
       className,
     )}
   >
