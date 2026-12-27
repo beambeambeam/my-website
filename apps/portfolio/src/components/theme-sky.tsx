@@ -1,5 +1,5 @@
-import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence } from "motion/react";
+import { useMemo } from "react";
 
 import { PixelatedSwap } from "@/components/pixelated/swap";
 import { useThemeSwitch } from "@/components/theme-toggle";
@@ -152,10 +152,59 @@ const paintMoon: Painter = (x, y) => {
   return hex(band(MOON_PALETTE, shade + (hash(x, y) - 0.5) * 0.08));
 };
 
-/** Paints the image once and returns it as a data URL. */
-const paint = (painter: Painter) => {
+/** Frames in one loop of the water ripple. Matches the steps of `animate-ripple`. */
+const RIPPLE_FRAMES = 32;
+
+const TURN = Math.PI * 2;
+
+/** A drop that lands on the water in each loop. Sizes are in cells. */
+const DROP = { x: CENTER - 5, y: CENTER + 4, reach: 32, ringGap: 5, ringHalfWidth: 0.6 };
+
+/** How far the water bends the image, in cells: out from the drop, and in a slow sway. */
+const PUSH = 0.6;
+const SWAY = 0.5;
+
+/**
+ * Turns a painter into its reflection in a pond, seen from straight above. The image wobbles in all
+ * directions while two rings spread from a drop. A ring cuts through the body and takes `ringColor`
+ * on open water. The frames sit side by side, and every wave makes one whole turn over them, so the
+ * loop has no seam.
+ */
+const reflect =
+  (painter: Painter, ringColor: string): Painter =>
+  (x, y) => {
+    const time = Math.floor(x / GRID) / RIPPLE_FRAMES;
+    const column = x % GRID;
+    const dx = column + 0.5 - DROP.x;
+    const dy = y + 0.5 - DROP.y;
+    const distance = Math.hypot(dx, dy);
+    const push = Math.sin(TURN * (distance / 9 - time)) * PUSH;
+    const swayX = Math.sin(TURN * (y / 15 + time)) * SWAY;
+    const swayY = Math.sin(TURN * (column / 17 - time)) * SWAY;
+    const fromX = Math.round(column + (dx / distance) * push + swayX);
+    const fromY = Math.round(y + (dy / distance) * push + swayY);
+    const isInside = Math.min(fromX, fromY) >= 0 && Math.max(fromX, fromY) < GRID;
+    const color = isInside ? painter(fromX, fromY) : null;
+
+    const front = time * DROP.reach;
+
+    const isOnRing = [front, front - DROP.ringGap].some(
+      (radius) => radius > 0 && Math.abs(distance - radius) < DROP.ringHalfWidth,
+    );
+
+    // The rings lose more and more cells as they spread, and are gone when the loop restarts.
+    if (!isOnRing || dither(column, y) < time * 1.3 - 0.3) {
+      return color;
+    }
+
+    return color === null ? hex(ringColor) : null;
+  };
+
+/** Paints `frames` images side by side and returns them as one data URL. */
+const paint = (painter: Painter, frames = 1) => {
   const canvas = document.createElement("canvas");
-  canvas.width = GRID;
+  const width = GRID * frames;
+  canvas.width = width;
   canvas.height = GRID;
   const ctx = canvas.getContext("2d");
 
@@ -163,10 +212,10 @@ const paint = (painter: Painter) => {
     return "";
   }
 
-  const image = ctx.createImageData(GRID, GRID);
+  const image = ctx.createImageData(width, GRID);
 
-  for (let index = 0; index < GRID * GRID; index += 1) {
-    const color = painter(index % GRID, Math.floor(index / GRID));
+  for (let index = 0; index < width * GRID; index += 1) {
+    const color = painter(index % width, Math.floor(index / width));
 
     if (color !== null) {
       image.data.set(color, index * 4);
@@ -181,27 +230,37 @@ const paint = (painter: Painter) => {
 /** Base pixel block size in px. The finest blocks match the pixels of the painted image. */
 const SWEEP_UNIT = 60;
 
-const createBody = (painter: Painter) => {
-  const src = paint(painter);
+const createBody = (painter: Painter, ringColor: string, reflected: boolean) => {
+  const shown = reflected ? reflect(painter, ringColor) : painter;
+  // The pixel blocks trace one frame.
+  const still = paint(shown);
 
   return {
-    src,
-    getSource: async () => ({ ...(await getImageSource(src)), unit: SWEEP_UNIT }),
+    src: reflected ? paint(shown, RIPPLE_FRAMES) : still,
+    getSource: async () => ({ ...(await getImageSource(still)), unit: SWEEP_UNIT }),
   };
 };
-
-const BODIES = { sun: createBody(paintSun), moon: createBody(paintMoon) };
 
 /**
  * Large pixel sun by day and moon at night, drawn behind the page so grid lines cross it. A click
  * switches the theme. The old body breaks into pixels, then the new one builds up from pixels.
+ * `reflected` shows the body as a rippling reflection in a pond.
  */
-export const ThemeSky = ({ className }: { className?: string }) => {
+export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
   const { glyph, label, toggle } = useThemeSwitch();
-  const { src, getSource } = BODIES[glyph];
+
+  const bodies = useMemo(
+    () => ({
+      sun: createBody(paintSun, SUN_PALETTE[2], reflected),
+      moon: createBody(paintMoon, MOON_PALETTE[2], reflected),
+    }),
+    [reflected],
+  );
+
+  const { src, getSource } = bodies[glyph];
 
   return (
-    <div className={cn("size-72", className)}>
+    <div className="absolute top-2 right-6 size-72 max-xl:hidden">
       {/* Above the page, so it takes clicks. Covers only the disc, not the rays. */}
       <button
         type="button"
@@ -219,7 +278,17 @@ export const ThemeSky = ({ className }: { className?: string }) => {
             outDuration={0.4}
             className="size-full"
           >
-            <img src={src} alt="" className="size-full [image-rendering:pixelated]" />
+            {reflected ? (
+              <span
+                className="motion-safe:animate-ripple block size-full [image-rendering:pixelated]"
+                style={{
+                  backgroundImage: `url(${src})`,
+                  backgroundSize: `${RIPPLE_FRAMES * 100}% 100%`,
+                }}
+              />
+            ) : (
+              <img src={src} alt="" className="size-full [image-rendering:pixelated]" />
+            )}
           </PixelatedSwap>
         </AnimatePresence>
       </div>

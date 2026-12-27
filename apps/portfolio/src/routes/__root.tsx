@@ -4,7 +4,6 @@ import { lazy, Suspense } from "react";
 
 import { NotFound } from "@/components/not-found";
 import { ThemeProvider } from "@/components/theme-provider";
-import { ThemeSky } from "@/components/theme-sky";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 import "@/index.css";
@@ -26,7 +25,6 @@ const RootComponent = () => (
       storageKey="vite-ui-theme"
     >
       <ThemeToggle className="fixed top-0 left-0 z-20 xl:hidden" />
-      <ThemeSky className="absolute top-2 right-6 max-xl:hidden" />
       <Outlet />
       <Toaster richColors />
     </ThemeProvider>
