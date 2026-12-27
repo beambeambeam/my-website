@@ -1,24 +1,27 @@
 /** Work experience, from the resume in `my-cv-resume/src/experience`. */
 export interface Experience {
   company: string;
-  period: string;
+  start: string;
+  /** Without it, the job is current. */
+  end?: string;
   role: string;
 }
 
 export const experiences: Experience[] = [
   {
     company: "Agoda",
-    period: "Jun 2026 – Now",
+    start: "Jun 2026",
     role: "Software Engineer Intern",
   },
   {
     company: "CPE KMUTT",
-    period: "Jan 2026 – Now",
+    start: "Jan 2026",
     role: "Fullstack Web Developer",
   },
   {
     company: "Wirabyte",
-    period: "Jul 2024 – Jun 2026",
+    start: "Jul 2024",
+    end: "Jun 2026",
     role: "Frontend Developer",
   },
 ];
