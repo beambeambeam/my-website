@@ -53,7 +53,7 @@ export const LibsToolsCard = () => {
             {toolCategories.map((category) => (
               <div
                 key={category.label}
-                className="flex flex-col gap-1.5 border-b px-4 py-3 last:border-b-0 sm:px-6"
+                className="flex flex-col gap-1.5 px-4 py-3 last:pb-24 sm:px-6"
               >
                 <h3
                   className={cn(
