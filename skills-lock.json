@@ -64,6 +64,13 @@
       "skillPath": "skills/create-verification-skill/SKILL.md",
       "computedHash": "8922d9f88a8376171d1c267f9a5e39e8e02e645f73db2a47d634d1502e53807b"
     },
+    "emil-design-eng": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "computedHash": "cfc88d582afa9fc5bce16699a4f7c1cee1728e278cd433e6852f8164650e57ba"
+    },
     "figure-it-out": {
       "source": "backnotprop/pstack",
       "commit": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
@@ -77,6 +84,13 @@
       "sourceType": "github",
       "skillPath": "skills/how/SKILL.md",
       "computedHash": "0ac9c6e5c4a04211256cb30dfda2a1ef2516a01c617d026a6ec397ce3a32206b"
+    },
+    "improve-animations": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/improve-animations/SKILL.md",
+      "computedHash": "07f4fecb0a4b2de6dd90754ce566ed6251536846748c2a7441dd66bc37c50014"
     },
     "in-your-own-words": {
       "source": "backnotprop/pstack",
