@@ -1,3 +1,4 @@
+import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence } from "motion/react";
 import { useMemo } from "react";
 
@@ -268,7 +269,12 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
         onClick={toggle}
         className="peer absolute inset-[22%] z-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
-      <div className="absolute inset-0 -z-10 transition-transform duration-300 peer-hover:scale-105">
+      <div
+        className={cn(
+          "absolute inset-0 -z-10 transition-transform duration-300 peer-hover:scale-105",
+          reflected && "opacity-40",
+        )}
+      >
         <AnimatePresence mode="wait">
           <PixelatedSwap
             key={glyph}
