@@ -285,4 +285,8 @@
   html {
     @apply font-sans;
   }
+  /* Selected text is black on yellow in both themes. */
+  ::selection {
+    @apply bg-yellow-300 text-black;
+  }
 }
