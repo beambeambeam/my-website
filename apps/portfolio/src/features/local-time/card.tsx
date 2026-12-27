@@ -49,7 +49,7 @@ export const LocalTimeCard = () => {
           theme="light"
           className={cn("w-full rounded-none shadow-none", SKY_CLOCK)}
         />
-        <p className="absolute bottom-0 left-0 p-2 font-mono text-xs font-bold">{ZONE_LABEL}</p>
+        <p className="absolute bottom-0 left-0 p-2 text-xs font-bold">{ZONE_LABEL}</p>
       </div>
     </div>
   );
