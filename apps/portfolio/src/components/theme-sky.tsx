@@ -1,7 +1,9 @@
 import { cn } from "@my-website/ui/lib/utils";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 
+import { PixelatedSwap } from "@/components/pixelated/swap";
 import { useThemeSwitch } from "@/components/theme-toggle";
+import { getImageSource } from "@/lib/pixel-sweep";
 
 /** Pixels per side of the painted image. */
 const GRID = 64;
@@ -163,15 +165,27 @@ const paint = (painter: Painter) => {
   return canvas.toDataURL();
 };
 
-const IMAGES = { sun: paint(paintSun), moon: paint(paintMoon) };
+/** Base pixel block size in px. The finest blocks match the pixels of the painted image. */
+const SWEEP_UNIT = 60;
+
+const createBody = (painter: Painter) => {
+  const src = paint(painter);
+
+  return {
+    src,
+    getSource: async () => ({ ...(await getImageSource(src)), unit: SWEEP_UNIT }),
+  };
+};
+
+const BODIES = { sun: createBody(paintSun), moon: createBody(paintMoon) };
 
 /**
  * Large pixel sun by day and moon at night, drawn behind the page so grid lines cross it. A click
- * switches the theme. The sun sets and the moon rises, or the other way round.
+ * switches the theme. The old body breaks into pixels, then the new one builds up from pixels.
  */
 export const ThemeSky = ({ className }: { className?: string }) => {
   const { glyph, label, toggle } = useThemeSwitch();
-  const reduceMotion = useReducedMotion() === true;
+  const { src, getSource } = BODIES[glyph];
 
   return (
     <div className={cn("size-72", className)}>
@@ -183,17 +197,17 @@ export const ThemeSky = ({ className }: { className?: string }) => {
         className="peer absolute inset-[22%] z-10 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
       <div className="absolute inset-0 -z-10 transition-transform duration-300 peer-hover:scale-105">
-        <AnimatePresence initial={false} mode="wait">
-          <motion.img
+        <AnimatePresence mode="wait">
+          <PixelatedSwap
             key={glyph}
-            src={IMAGES[glyph]}
-            alt=""
-            className="size-full [image-rendering:pixelated]"
-            initial={reduceMotion ? false : { y: 48, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={reduceMotion ? undefined : { y: 48, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-          />
+            getSource={getSource}
+            stepSize={0.8}
+            inDuration={0.6}
+            outDuration={0.4}
+            className="size-full"
+          >
+            <img src={src} alt="" className="size-full [image-rendering:pixelated]" />
+          </PixelatedSwap>
         </AnimatePresence>
       </div>
     </div>

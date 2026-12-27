@@ -1,6 +1,9 @@
 import { cn } from "@my-website/ui/lib/utils";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { useTheme } from "next-themes";
+
+import { PixelatedSwap } from "@/components/pixelated/swap";
+import { getElementSource } from "@/lib/pixel-sweep";
 
 /** Side of the glyph box in SVG units. */
 const SIZE = 24;
@@ -65,27 +68,32 @@ interface PixelGlyphProps {
   className?: string;
 }
 
-/** Draws the glyph as pixel art. Spins in when the glyph changes. */
-const PixelGlyph = ({ name, grid, className }: PixelGlyphProps) => {
-  const reduceMotion = useReducedMotion() === true;
+/** Base pixel block size in px. */
+const SWEEP_UNIT = 20;
 
-  return (
-    <AnimatePresence initial={false} mode="wait">
-      <motion.svg
-        key={name}
+const getGlyphSource = async (element: HTMLElement) => await getElementSource(element, SWEEP_UNIT);
+
+/** Draws the glyph as pixel art. Swaps it in pixel blocks when the glyph changes. */
+const PixelGlyph = ({ name, grid, className }: PixelGlyphProps) => (
+  <AnimatePresence mode="wait">
+    <PixelatedSwap
+      key={name}
+      getSource={getGlyphSource}
+      stepSize={0.35}
+      inDuration={0.3}
+      outDuration={0.2}
+      className={className}
+    >
+      <svg
         aria-hidden="true"
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        className={cn("[shape-rendering:crispEdges]", className)}
-        initial={reduceMotion ? false : { rotate: -90, scale: 0.4, opacity: 0 }}
-        animate={{ rotate: 0, scale: 1, opacity: 1 }}
-        exit={reduceMotion ? undefined : { rotate: 90, scale: 0.4, opacity: 0 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
+        className="size-full [shape-rendering:crispEdges]"
       >
         <path d={getPixelPath(name, grid)} fill="currentColor" />
-      </motion.svg>
-    </AnimatePresence>
-  );
-};
+      </svg>
+    </PixelatedSwap>
+  </AnimatePresence>
+);
 
 /** Shows the moon at night (dark mode) and the sun by day (light mode). A click switches. */
 export const useThemeSwitch = () => {

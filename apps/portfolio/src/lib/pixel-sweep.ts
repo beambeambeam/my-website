@@ -295,6 +295,12 @@ const measure = (
     const size = Math.max(1, Math.round(unit * ratio));
     const columns = Math.ceil(width / size);
     const rows = Math.ceil(height / size);
+
+    // An element hidden with `display: none` has no size, and `getImageData` throws on an empty area.
+    if (columns === 0 || rows === 0) {
+      return [];
+    }
+
     const canvas = document.createElement("canvas");
     canvas.width = columns;
     canvas.height = rows;
