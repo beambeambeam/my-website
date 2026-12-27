@@ -1,54 +1,105 @@
-import { Github01Icon, Linkedin01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@my-website/ui/lib/utils";
+import { AnimatePresence } from "motion/react";
+import { useState } from "react";
 
-// Each group shows its icon once, beside its first item.
-const groups = [
+import { PixelatedSwap } from "@/components/pixelated/swap";
+import { getElementSource } from "@/lib/pixel-sweep";
+
+interface Link {
+  label: string;
+  text: string;
+  /** Without it, the row goes nowhere. */
+  href?: string;
+}
+
+const links: Link[] = [
   {
     label: "GitHub",
-    icon: Github01Icon,
-    items: [{ text: "beambeambeam", href: "https://github.com/beambeambeam" }],
+    text: "github.com/beambeambeam",
+    href: "https://github.com/beambeambeam",
   },
   {
     label: "LinkedIn",
-    icon: Linkedin01Icon,
-    items: [{ text: "supawit-marayat", href: "https://linkedin.com/in/supawit-marayat/" }],
+    text: "/in/supawit-marayat",
+    href: "https://linkedin.com/in/supawit-marayat/",
   },
   {
     label: "Email",
-    icon: Mail01Icon,
-    items: [
-      { text: "supawitmarayat@gmail.com", href: "mailto:supawitmarayat@gmail.com" },
-      { text: "me@thisisbeam.fyi", href: "mailto:me@thisisbeam.fyi" },
-    ],
+    text: "supawitmarayat@gmail.com",
+    href: "mailto:supawitmarayat@gmail.com",
   },
+  { label: "Resume", text: "Soon" },
 ];
 
-interface ProfileLinksProps {
-  className?: string;
-}
+/** Base pixel block size in px. */
+const SWEEP_UNIT = 14;
 
-// Each row spans a two-column subgrid, so icons and usernames line up like table columns.
-export const ProfileLinks = ({ className }: ProfileLinksProps) => (
-  <ul className={cn("grid grid-cols-[auto_1fr] gap-y-1 text-muted-foreground", className)}>
-    {groups.flatMap(({ label, icon, items }) =>
-      items.map(({ text, href }, index) => (
-        <li key={href} className="col-span-2 grid grid-cols-subgrid">
-          <a
-            href={href}
-            aria-label={`${label}: ${text}`}
-            {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
-            className="col-span-2 grid grid-cols-subgrid items-center gap-x-2 transition-colors hover:text-foreground"
-          >
-            {index === 0 ? (
-              <HugeiconsIcon icon={icon} className="size-4" aria-hidden />
-            ) : (
-              <span aria-hidden />
-            )}
-            <span className="hover:underline">{text}</span>
-          </a>
+const getSquareSource = async (element: HTMLElement) => await getElementSource(element, SWEEP_UNIT);
+
+/** On hover or keyboard focus, the text slides over and a square builds up in pixels before it. */
+const ProfileLink = ({ label, text, href }: Link) => {
+  const [active, setActive] = useState(false);
+
+  return (
+    <a
+      href={href}
+      {...(href?.startsWith("http") === true && { target: "_blank", rel: "noreferrer" })}
+      onPointerEnter={() => {
+        setActive(true);
+      }}
+      onPointerLeave={() => {
+        setActive(false);
+      }}
+      onFocus={(event) => {
+        setActive(event.currentTarget.matches(":focus-visible"));
+      }}
+      onBlur={() => {
+        setActive(false);
+      }}
+      className={cn(
+        "flex min-w-0 flex-1 items-center px-4 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-6 md:py-0 lg:max-xl:pr-1",
+        href === undefined && "cursor-default",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "h-3.5 shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none",
+          active ? "w-6" : "w-0",
+        )}
+      >
+        <AnimatePresence>
+          {active && (
+            <PixelatedSwap
+              getSource={getSquareSource}
+              stepSize={0.35}
+              inDuration={0.3}
+              outDuration={0.2}
+              className="size-3.5"
+            >
+              <svg viewBox="0 0 14 14" className="size-full">
+                <rect width="14" height="14" fill="currentColor" />
+              </svg>
+            </PixelatedSwap>
+          )}
+        </AnimatePresence>
+      </span>
+      <span className="truncate text-muted-foreground lg:max-xl:text-caption">
+        <span className="font-medium text-foreground">{label}</span> {text}
+      </span>
+    </a>
+  );
+};
+
+export const ProfileLinks = () => (
+  <div className="flex h-full flex-col gap-1 py-3">
+    <h2 className="px-4 text-eyebrow text-muted-foreground uppercase sm:px-6">Links</h2>
+    <ul className="flex flex-1 flex-col">
+      {links.map((link) => (
+        <li key={link.label} className="flex flex-1">
+          <ProfileLink {...link} />
         </li>
-      )),
-    )}
-  </ul>
+      ))}
+    </ul>
+  </div>
 );

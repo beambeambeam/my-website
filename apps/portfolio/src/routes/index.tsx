@@ -59,8 +59,10 @@ const HomeComponent = () => {
             </PixelatedBlockReveal>
             {snowing && <SnowBank rows={6} />}
           </Block>
-          <Block cols={2} className="flex items-center p-4 sm:p-6">
-            <ProfileLinks />
+          <Block cols={2}>
+            <PixelatedBlockReveal>
+              <ProfileLinks />
+            </PixelatedBlockReveal>
           </Block>
           {/* Reserved for a future project. Hidden below lg. */}
           <Block cols={4} rows={3} className="max-lg:hidden" />
