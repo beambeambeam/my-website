@@ -14,22 +14,6 @@
   src: url("../fonts/Geist-Variable.woff2") format("woff2-variations");
 }
 
-@font-face {
-  font-family: "Geist Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("../fonts/GeistMono-Variable.woff2") format("woff2-variations");
-}
-
-@font-face {
-  font-family: "Geist Serif";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("../fonts/GeistSerifVF.woff2") format("woff2-variations");
-}
-
 :root {
   --background: oklch(0.9195 0.0169 88.003);
   --foreground: oklch(0.235 0 0);
@@ -64,8 +48,7 @@
   --sidebar-border: oklch(0.8434 0.0231 87.1621);
   --sidebar-ring: oklch(0.3012 0 0);
   --font-sans: "Geist", sans-serif;
-  --font-serif: "Geist Serif", "Times New Roman", Times, serif;
-  --font-mono: "Geist Mono", monospace;
+  --font-mono: "Geist", sans-serif;
   --radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 4px;
@@ -119,8 +102,7 @@
   --sidebar-border: oklch(0.2931 0 0);
   --sidebar-ring: oklch(0.852 0.0205 100.6306);
   --font-sans: "Geist", sans-serif;
-  --font-serif: "Geist Serif", "Times New Roman", Times, serif;
-  --font-mono: "Geist Mono", monospace;
+  --font-mono: "Geist", sans-serif;
   --radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 6px;
@@ -174,7 +156,6 @@
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -199,7 +180,6 @@
   --tracking-wide: calc(var(--tracking-normal) + 0.025em);
   --tracking-wider: calc(var(--tracking-normal) + 0.05em);
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
-  --container-10xl: 104rem;
 
   --animate-pixel-loader: pixel-loader 1200ms ease-out infinite;
 

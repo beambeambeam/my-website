@@ -6,7 +6,7 @@ Personal portfolio site for Beam, live at [thisisbeam.fyi](https://thisisbeam.fy
 
 - **React 19** and **TanStack Router** (client-only SPA, file-based routes)
 - **Tailwind CSS 4** with **shadcn/ui** (`base-mira` style) and **Hugeicons**
-- **Geist** and **Geist Mono** fonts from Fontsource
+- **Geist** as the only font
 - **Vite+** for dev, build, lint, format, and tests, with **Ultracite** (oxlint and oxfmt) rules
 - **Varlock** for typed environment variables
 - **Cloudflare Workers** (static assets) for hosting

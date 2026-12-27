@@ -22,18 +22,3 @@ export const experiences: Experience[] = [
     role: "Frontend Developer",
   },
 ];
-
-/** Education, from the resume in `my-cv-resume/src/resume.tex`. */
-export interface Education {
-  school: string;
-  period: string;
-  degree: string;
-}
-
-export const educations: Education[] = [
-  {
-    school: "KMUTT",
-    period: "Exp. May 2028",
-    degree: "Bachelor of Computer Engineering",
-  },
-];
