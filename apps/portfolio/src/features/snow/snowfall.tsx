@@ -1,20 +1,32 @@
 import { useEffect, useRef } from "react";
 
 import { runSnow } from "@/features/snow/engine";
+import { runOverheadSnow } from "@/features/snow/overhead";
 
-/** Pixel snow that falls over the whole screen and lands on every `SnowBank` on the page. */
-export const Snowfall = () => {
+const runSideSnow = (sky: HTMLCanvasElement) =>
+  runSnow(sky, [...document.querySelectorAll<HTMLCanvasElement>("canvas[data-snow-bank]")]);
+
+interface SnowfallProps {
+  /**
+   * Where the viewer looks from. From the side, snow falls down the screen and lands on every
+   * `SnowBank` on the page. From above, it falls away from the viewer and melts.
+   */
+  view?: "side" | "above";
+}
+
+/** Pixel snow over the whole screen. */
+export const Snowfall = ({ view = "side" }: SnowfallProps) => {
   const skyRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const sky = skyRef.current;
-    const banks = document.querySelectorAll<HTMLCanvasElement>("canvas[data-snow-bank]");
-    const stop = sky === null ? null : runSnow(sky, [...banks]);
+    const run = view === "above" ? runOverheadSnow : runSideSnow;
+    const stop = sky === null ? null : run(sky);
 
     return () => {
       stop?.();
     };
-  }, []);
+  }, [view]);
 
   return (
     <canvas

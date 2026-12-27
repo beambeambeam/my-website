@@ -6,7 +6,7 @@ import type { Bank } from "@/features/snow/bank";
 /** Size of one snow pixel in CSS px. */
 export const CELL = 3;
 
-const SNOW = "#ebe9e6";
+export const SNOW = "#ebe9e6";
 const SHADE = "#cfccc8";
 
 /** Screen area in square px per falling flake, and the most flakes on large screens. */
@@ -64,12 +64,16 @@ const grain = (x: number, y: number) => {
 };
 
 /** Sets the canvas to one canvas pixel per cell. */
-const sizeCanvas = (canvas: HTMLCanvasElement, columns: number, rows: number) => {
+export const sizeCanvas = (canvas: HTMLCanvasElement, columns: number, rows: number) => {
   canvas.width = columns;
   canvas.height = rows;
   canvas.style.width = `${columns * CELL}px`;
   canvas.style.height = `${rows * CELL}px`;
 };
+
+/** Number of flakes that fall at once on a screen of this size. */
+export const countFalling = () =>
+  Math.min(MAX_FALLING, Math.round((innerWidth * innerHeight) / AREA_PER_FLAKE));
 
 /** Reads where the bank sits on screen now. */
 const measure = (view: BankView) => {
@@ -256,7 +260,7 @@ export const runSnow = (sky: HTMLCanvasElement, bankCanvases: HTMLCanvasElement[
 
   const resizeSky = () => {
     sizeCanvas(sky, Math.ceil(innerWidth / CELL), Math.ceil(innerHeight / CELL));
-    falling = Math.min(MAX_FALLING, Math.round((innerWidth * innerHeight) / AREA_PER_FLAKE));
+    falling = countFalling();
   };
 
   const onPointerMove = (event: PointerEvent) => {
