@@ -473,10 +473,13 @@ export interface SweepOptions extends PixelSweepOptions {
   getSource: () => Promise<SweepSource>;
   /** Plays the sweep backward: the sharp element breaks into pixels and goes away. */
   reverse?: boolean;
-  /** Duration in seconds. */
+  /** Progress to start from. Lets a sweep turn around halfway. Defaults to the full sweep. */
+  from?: number;
+  /** Duration of a full sweep, in seconds. A partial sweep takes its share. */
   duration: number;
   /** Delay before the sweep starts, in seconds. */
   delay?: number;
+  onUpdate?: (progress: number) => void;
   onComplete?: () => void;
 }
 
@@ -484,13 +487,27 @@ export interface SweepOptions extends PixelSweepOptions {
 export const sweep = (
   element: HTMLElement,
   canvas: HTMLCanvasElement,
-  { getSource, reverse = false, duration, delay = 0, onComplete, ...options }: SweepOptions,
+  {
+    getSource,
+    reverse = false,
+    from = reverse ? 1 : 0,
+    duration,
+    delay = 0,
+    onUpdate,
+    onComplete,
+    ...options
+  }: SweepOptions,
 ) => {
+  const target = reverse ? 0 : 1;
+  const isPartial = from !== 1 - target;
   let cancelled = false;
   let pixelSweep: PixelSweep | null = null;
   let controls: AnimationPlaybackControls | undefined;
 
-  element.style.clipPath = reverse ? "none" : getClipPath(options.direction, "100%");
+  // A partial sweep keeps the clip path that the stopped sweep left.
+  if (!isPartial) {
+    element.style.clipPath = reverse ? "none" : getClipPath(options.direction, "100%");
+  }
 
   const run = async () => {
     const source = await getSource();
@@ -499,19 +516,23 @@ export const sweep = (
       return;
     }
 
-    pixelSweep = createPixelSweep(element, canvas, source, options);
+    const created = createPixelSweep(element, canvas, source, options);
+    pixelSweep = created;
 
-    if (pixelSweep === null) {
+    if (created === null) {
       onComplete?.();
 
       return;
     }
 
-    controls = animate(reverse ? 1 : 0, reverse ? 0 : 1, {
-      duration,
+    controls = animate(from, target, {
+      duration: duration * Math.abs(target - from),
       delay,
-      ease: "easeInOut",
-      onUpdate: pixelSweep.render,
+      ease: isPartial ? "easeOut" : "easeInOut",
+      onUpdate: (progress) => {
+        created.render(progress);
+        onUpdate?.(progress);
+      },
       onComplete,
     });
   };
