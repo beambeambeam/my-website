@@ -24,6 +24,19 @@ const SECOND_LENGTH = 52;
 // How far the dial centre sits behind the card centre, opposite the hand.
 const PAN_DISTANCE = 24;
 
+// The seconds hand spins in a square of this many card units, centred on the dial.
+const HAND_BOX = 120;
+
+// Shortest time between two moves of the live seconds hand in ms, about 30 per second. The tip
+// moves less than a pixel in this time. The slack lets a frame that comes a little early count.
+const FRAME_TIME = 1000 / 30 - 2;
+
+// The CSS twins of the focus and blur masks in `ClockDefs`, for the seconds hand.
+const FOCUS_MASK = "radial-gradient(circle, #000 39.05cqw, transparent 58.22cqw)";
+
+const BLUR_MASK =
+  "radial-gradient(circle, transparent 39.05cqw, rgb(0 0 0 / 0.4375) 48.64cqw, rgb(0 0 0 / 0.75) 58.22cqw)";
+
 const LIGHT_VARS =
   "[--lc-accent:#ff8a00] [--lc-lume:#62c42a] [--lc-card-from:#f6f6f8] [--lc-card-to:#e2e1e6] [--lc-edge:rgba(255,255,255,0.9)] [--lc-tick:#a3a2a8] [--lc-label:#8e8d93] [--lc-spoke:#6f6e76] [--lc-hand:#fbfbfc] [--lc-hand-edge:rgba(0,0,0,0.06)] [--lc-pivot-from:#ffffff] [--lc-pivot-to:#e6e5ea] [--lc-sleeve:#ffffff]";
 
@@ -112,6 +125,13 @@ function getFixedAngles(parts: TimeParts | null, live: boolean) {
   };
 }
 
+// Centre of the dial for an hour hand angle, in card units.
+function getDialCenter(hour: number) {
+  const rad = (hour * Math.PI) / 180;
+
+  return { cx: 50 - PAN_DISTANCE * Math.sin(rad), cy: 50 + PAN_DISTANCE * Math.cos(rad) };
+}
+
 type SpringOptions = Parameters<typeof useSpring>[1];
 
 // Springs toward an unwrapped angle so 59 -> 0 keeps moving forward.
@@ -186,7 +206,8 @@ function useClockHands(
   const dialRef = React.useRef<SVGGElement>(null);
   const hourRef = React.useRef<SVGGElement>(null);
   const minuteRef = React.useRef<SVGGElement>(null);
-  const secondRef = React.useRef<SVGGElement>(null);
+  const secondRef = React.useRef<SVGSVGElement>(null);
+  const secondBlurRef = React.useRef<SVGSVGElement>(null);
 
   const fixedAngles = getFixedAngles(parts, live);
 
@@ -195,21 +216,30 @@ function useClockHands(
   const minuteAngle = useAngle(fixedAngles.minute, reduceMotion, { stiffness: 90, damping: 18 });
   const secondAngle = useAngle(fixedAngles.second, reduceMotion, { stiffness: 90, damping: 18 });
 
-  const draw = React.useCallback((hour: number, minute: number, second: number) => {
-    const rad = (hour * Math.PI) / 180;
-    const cx = 50 - PAN_DISTANCE * Math.sin(rad);
-    const cy = 50 + PAN_DISTANCE * Math.cos(rad);
+  const drawDial = React.useCallback((hour: number, minute: number) => {
+    const { cx, cy } = getDialCenter(hour);
     dialRef.current?.setAttribute("transform", `translate(${cx} ${cy})`);
     hourRef.current?.setAttribute("transform", `rotate(${hour})`);
     minuteRef.current?.setAttribute("transform", `rotate(${minute})`);
-    secondRef.current?.setAttribute("transform", `rotate(${second})`);
+  }, []);
+
+  // A CSS transform moves the painted hand on the compositor, without a repaint.
+  const drawSecond = React.useCallback((hour: number, second: number) => {
+    const { cx, cy } = getDialCenter(hour);
+    const x = ((cx - HAND_BOX / 2) / HAND_BOX) * 100;
+    const y = ((cy - HAND_BOX / 2) / HAND_BOX) * 100;
+
+    for (const hand of [secondRef.current, secondBlurRef.current]) {
+      hand?.style.setProperty("transform", `translate(${x}%, ${y}%) rotate(${second}deg)`);
+    }
   }, []);
 
   const syncFixedAngles = React.useCallback(() => {
     if (!live) {
-      draw(hourAngle.get(), minuteAngle.get(), secondAngle.get());
+      drawDial(hourAngle.get(), minuteAngle.get());
+      drawSecond(hourAngle.get(), secondAngle.get());
     }
-  }, [live, draw, hourAngle, minuteAngle, secondAngle]);
+  }, [live, drawDial, drawSecond, hourAngle, minuteAngle, secondAngle]);
 
   useMotionValueEvent(hourAngle, "change", syncFixedAngles);
   useMotionValueEvent(minuteAngle, "change", syncFixedAngles);
@@ -219,8 +249,9 @@ function useClockHands(
     syncFixedAngles();
   }, [syncFixedAngles]);
 
-  // Live: the time-zone wall clock is read once a second, and every frame in
-  // between adds the device clock's elapsed milliseconds for a smooth sweep.
+  // Live: the time-zone wall clock is read once a second. That redraws the dial, which is
+  // expensive to paint. Every frame in between moves only the seconds hand, by the device
+  // clock's elapsed milliseconds, for a smooth sweep.
   const baseSeconds =
     live && parts !== null ? parts.hours * 3600 + parts.minutes * 60 + parts.seconds : null;
 
@@ -228,15 +259,29 @@ function useClockHands(
 
   React.useEffect(() => {
     let frame = 0;
+    let last = 0;
 
     if (baseSeconds !== null && baseAt !== null) {
+      const hour = (baseSeconds / 120) % 360;
+
+      drawDial(hour, (baseSeconds / 10) % 360);
+
       const tick = () => {
-        const elapsed = (Date.now() - baseAt) / 1000;
+        const current = Date.now();
+
+        frame = requestAnimationFrame(tick);
+
+        // A device clock set back gives a negative gap, so compare the size of the gap.
+        if (Math.abs(current - last) < FRAME_TIME) {
+          return;
+        }
+
+        last = current;
+        const elapsed = (current - baseAt) / 1000;
         // Reduced motion: step once a second instead of sweeping.
         const t = baseSeconds + (reduceMotion ? Math.floor(elapsed) : elapsed);
 
-        draw((t / 120) % 360, (t / 10) % 360, (t * 6) % 360);
-        frame = requestAnimationFrame(tick);
+        drawSecond(hour, (t * 6) % 360);
       };
 
       tick();
@@ -245,19 +290,18 @@ function useClockHands(
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [baseSeconds, baseAt, reduceMotion, draw]);
+  }, [baseSeconds, baseAt, reduceMotion, drawDial, drawSecond]);
 
-  return { dialRef, hourRef, minuteRef, secondRef };
+  return { dialRef, hourRef, minuteRef, secondRef, secondBlurRef };
 }
 
 interface ClockDialProps {
   id: string;
   hourRef: React.RefObject<SVGGElement | null>;
   minuteRef: React.RefObject<SVGGElement | null>;
-  secondRef: React.RefObject<SVGGElement | null>;
 }
 
-function ClockDial({ id, hourRef, minuteRef, secondRef }: ClockDialProps) {
+function ClockDial({ id, hourRef, minuteRef }: ClockDialProps) {
   return (
     <>
       {/* Hairline spokes converging on the pivot */}
@@ -373,20 +417,6 @@ function ClockDial({ id, hourRef, minuteRef, secondRef }: ClockDialProps) {
       </g>
 
       <circle r={3.9} fill={`url(#${id}-pivot)`} filter={`url(#${id}-hand-shadow)`} />
-
-      {/* Seconds hand, with a short counterweight tail */}
-      <g ref={secondRef}>
-        <line
-          x1={0}
-          y1={9}
-          x2={0}
-          y2={-SECOND_LENGTH}
-          stroke="var(--lc-accent)"
-          strokeWidth={0.4}
-          strokeLinecap="round"
-        />
-        <circle r={1.3} fill="var(--lc-accent)" />
-      </g>
     </>
   );
 }
@@ -432,6 +462,17 @@ function ClockDefs({ id }: { id: string }) {
       <filter id={`${id}-defocus`} x="-10%" y="-10%" width="120%" height="120%">
         <feGaussianBlur stdDeviation={1.3} />
       </filter>
+      {/* User-space region: the box of the hand is too thin to hold the blur */}
+      <filter
+        id={`${id}-hand-defocus`}
+        filterUnits="userSpaceOnUse"
+        x={-HAND_BOX / 2}
+        y={-HAND_BOX / 2}
+        width={HAND_BOX}
+        height={HAND_BOX}
+      >
+        <feGaussianBlur stdDeviation={1.3} />
+      </filter>
       {/* Shallow depth of field: sharp in the middle, soft toward the corners */}
       <radialGradient id={`${id}-focus`} gradientUnits="userSpaceOnUse" cx={50} cy={50} r={71}>
         <stop offset="0.55" stopColor="#fff" />
@@ -451,6 +492,41 @@ function ClockDefs({ id }: { id: string }) {
   );
 }
 
+interface SecondHandProps {
+  ref: React.RefObject<SVGSVGElement | null>;
+  mask: string;
+  /** Id of an SVG filter for the hand. */
+  filter?: string;
+}
+
+// Seconds hand, with a short counterweight tail. The mask stays still while the hand spins.
+function SecondHand({ ref, mask, filter }: SecondHandProps) {
+  return (
+    <div className="absolute inset-0 overflow-hidden" style={{ maskImage: mask }}>
+      <svg
+        ref={ref}
+        viewBox={`${-HAND_BOX / 2} ${-HAND_BOX / 2} ${HAND_BOX} ${HAND_BOX}`}
+        className="absolute top-0 left-0 max-w-none will-change-transform"
+        style={{ width: `${HAND_BOX}%`, height: `${HAND_BOX}%` }}
+        aria-hidden="true"
+      >
+        <g filter={filter === undefined ? undefined : `url(#${filter})`}>
+          <line
+            x1={0}
+            y1={9}
+            x2={0}
+            y2={-SECOND_LENGTH}
+            stroke="var(--lc-accent)"
+            strokeWidth={0.4}
+            strokeLinecap="round"
+          />
+          <circle r={1.3} fill="var(--lc-accent)" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 export function LensClock({ timeZone, time, theme, className }: LensClockProps) {
   const now = useNow(time);
   const formatter = React.useMemo(() => createFormatter(timeZone), [timeZone]);
@@ -458,7 +534,7 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
   const reduceMotion = useReducedMotion() ?? false;
   const id = React.useId().replaceAll(":", "");
 
-  const { dialRef, hourRef, minuteRef, secondRef } = useClockHands(
+  const { dialRef, hourRef, minuteRef, secondRef, secondBlurRef } = useClockHands(
     now,
     parts,
     time === undefined,
@@ -487,7 +563,7 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
           <>
             <g mask={`url(#${id}-focus-mask)`}>
               <g id={`${id}-dial`} ref={dialRef}>
-                <ClockDial id={id} hourRef={hourRef} minuteRef={minuteRef} secondRef={secondRef} />
+                <ClockDial id={id} hourRef={hourRef} minuteRef={minuteRef} />
               </g>
             </g>
             <g mask={`url(#${id}-blur-mask)`} filter={`url(#${id}-defocus)`}>
@@ -496,6 +572,12 @@ export function LensClock({ timeZone, time, theme, className }: LensClockProps) 
           </>
         )}
       </svg>
+      {now !== null && (
+        <>
+          <SecondHand ref={secondRef} mask={FOCUS_MASK} />
+          <SecondHand ref={secondBlurRef} mask={BLUR_MASK} filter={`${id}-hand-defocus`} />
+        </>
+      )}
     </div>
   );
 }

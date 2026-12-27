@@ -34,14 +34,13 @@ const HomeComponent = () => {
     <main>
       {/* The side borders run the full page height, past the grid and the footer. */}
       <div className="mx-auto flex min-h-dvh w-full max-w-340 flex-col border-x pt-8">
-        <Grid>
-          <Block className="relative">
+        <Grid className="relative">
+          <Block>
             <ProfileAvatar
               src={profile.avatarSrc}
               alt={profile.name}
               fallback={profile.name.charAt(0)}
             />
-            {snowing && <SnowBank rows={9} />}
           </Block>
           <Block cols={7} className="flex items-center p-4 sm:p-6">
             <h1 ref={greetingRef} className="text-display">
@@ -75,6 +74,8 @@ const HomeComponent = () => {
               <LibsToolsCard />
             </PixelatedBlockReveal>
           </Block>
+          {/* Last, so the snow hangs over the blocks. */}
+          {snowing && <SnowBank rows={9} />}
         </Grid>
         <div className="relative">
           <Footer name="Beam" />
