@@ -44,9 +44,9 @@ const HomeComponent = () => {
             {snowing && <SnowBank rows={9} />}
           </Block>
           <Block cols={7} className="flex items-center p-4 sm:p-6">
-            <h1 ref={greetingRef} className="text-xl tracking-tight sm:text-2xl">
+            <h1 ref={greetingRef} className="text-display">
               <span className="block">
-                <PixelatedTextReveal text="Hi, I'm Beam." />
+                <PixelatedTextReveal text="Hi, I’m Beam." />
               </span>
               <span className="block text-muted-foreground">
                 <PixelatedTextReveal text="Software & Design Engineer." />

@@ -17,6 +17,6 @@ export const ProfileAvatar = ({ src, alt, fallback, className }: ProfileAvatarPr
     )}
   >
     <AvatarImage src={src} alt={alt} width={400} height={400} className="rounded-none" />
-    <AvatarFallback className="rounded-none text-2xl md:text-4xl">{fallback}</AvatarFallback>
+    <AvatarFallback className="rounded-none text-display">{fallback}</AvatarFallback>
   </Avatar>
 );

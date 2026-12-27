@@ -181,6 +181,53 @@
   --tracking-wider: calc(var(--tracking-normal) + 0.05em);
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 
+  /*
+   * Text roles. Each role sets size, line height, tracking, and weight together. Larger text gets
+   * tighter lines and tracking. Register a new role in `lib/utils.ts`, so `cn` knows it is a size.
+   */
+
+  /* Page headline. Grows with the viewport from 24px to 36px. */
+  --text-display: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 500;
+
+  /* The one focal word of a card. */
+  --text-title: 1.125rem;
+  --text-title--line-height: calc(1.75 / 1.125);
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 600;
+
+  /* Section heading. */
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.5;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 500;
+
+  /* Default text. Add `font-medium` for the name of a row. */
+  --text-body: 0.875rem;
+  --text-body--line-height: calc(1.25 / 0.875);
+  --text-body--letter-spacing: 0em;
+  --text-body--font-weight: 400;
+
+  /* Name of a small group or value. */
+  --text-label: 0.75rem;
+  --text-label--line-height: calc(1 / 0.75);
+  --text-label--letter-spacing: 0.005em;
+  --text-label--font-weight: 500;
+
+  /* Lead-in above a title. Use with `uppercase`, which needs the wide tracking. */
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: calc(1 / 0.75);
+  --text-eyebrow--letter-spacing: 0.06em;
+  --text-eyebrow--font-weight: 500;
+
+  /* Secondary notes and credits. The smallest text on the site. */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: calc(1 / 0.75);
+  --text-caption--letter-spacing: 0.005em;
+  --text-caption--font-weight: 400;
+
   --animate-pixel-loader: pixel-loader 1200ms ease-out infinite;
 
   @keyframes pixel-loader {
@@ -227,8 +274,12 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
-    letter-spacing: var(--tracking-normal);
+    @apply bg-background text-body text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
   }
   html {
     @apply font-sans;

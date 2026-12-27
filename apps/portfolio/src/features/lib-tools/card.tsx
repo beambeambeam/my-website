@@ -27,10 +27,10 @@ export const LibsToolsCard = () => {
         <h2 className="sr-only">Libs &amp; Tools</h2>
         <div className="grid md:grid-cols-[max-content_minmax(0,1fr)]">
           <div className="flex w-fit flex-col gap-1 px-4 py-3 sm:px-6">
-            <p className="text-xs text-muted-foreground uppercase">I work a lot with</p>
+            <p className="text-eyebrow text-muted-foreground uppercase">I work a lot with</p>
             <div
               aria-hidden="true"
-              className="grid h-7 overflow-hidden text-lg font-bold whitespace-nowrap"
+              className="grid h-7 overflow-hidden text-title whitespace-nowrap"
             >
               {toolNames.map((name) => (
                 <span key={name} className="invisible col-start-1 row-start-1">
@@ -56,7 +56,7 @@ export const LibsToolsCard = () => {
               >
                 <h3
                   className={cn(
-                    "text-xs transition-opacity duration-200",
+                    "text-label transition-opacity duration-200",
                     hovered !== null && hovered.category !== category.label && "opacity-30",
                   )}
                 >
