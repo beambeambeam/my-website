@@ -16,6 +16,13 @@ const MAX_FALLING = 110;
 /** Most flakes in the air, with the ones brushed off a bank. */
 const MAX_FLAKES = 260;
 
+/**
+ * Shortest time between two frames in ms, about 30 per second. Each frame repaints the whole
+ * screen, and a falling flake moves less than one cell in this time. The slack lets a frame that
+ * comes a little early still count.
+ */
+const FRAME_TIME = 1000 / 30 - 2;
+
 /** Downward pull on brushed flakes, in cells per second squared. */
 const GRAVITY = 90;
 
@@ -188,6 +195,13 @@ export const runSnow = (sky: HTMLCanvasElement, bankCanvases: HTMLCanvasElement[
   };
 
   const tick = (now: number) => {
+    frame = requestAnimationFrame(tick);
+
+    // Brushed flakes are fast, so they get every frame.
+    if (now - last < FRAME_TIME && flakes.every(({ age }) => age === null)) {
+      return;
+    }
+
     const dt = Math.min((now - last) / 1000, 0.05);
 
     last = now;
@@ -220,8 +234,6 @@ export const runSnow = (sky: HTMLCanvasElement, bankCanvases: HTMLCanvasElement[
         ctx.fillRect(Math.round(flake.x), Math.round(flake.y), flake.size, flake.size);
       }
     }
-
-    frame = requestAnimationFrame(tick);
   };
 
   /** Starts the loop, or shows the resting banks with reduced motion. */
