@@ -28,17 +28,17 @@ export const LocalTimeCard = () => {
           style={{ maskImage: `url(${MAP_SRC})` }}
           className="absolute inset-0 bg-(--sky-ink) [mask-size:100%_100%] opacity-50"
         />
-        <p className="absolute inset-0 grid place-items-center text-lg font-semibold [text-shadow:0_0_6px_var(--sky-base),0_0_2px_var(--sky-base)]">
+        <p className="absolute inset-0 grid place-items-center text-title [text-shadow:0_0_6px_var(--sky-base),0_0_2px_var(--sky-base)]">
           Bangkok
         </p>
         <div className="absolute top-0 left-0 p-4">
-          <p className="text-xs text-(--sky-muted) uppercase">I&apos;m based in</p>
+          <p className="text-eyebrow text-(--sky-muted) uppercase">I’m based in</p>
         </div>
         <a
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noreferrer"
-          className="absolute bottom-0 left-0 p-2 text-[0.625rem] text-(--sky-muted) hover:underline"
+          className="absolute bottom-0 left-0 p-2 text-caption text-(--sky-muted) hover:underline"
         >
           © OpenStreetMap
         </a>
@@ -49,7 +49,7 @@ export const LocalTimeCard = () => {
           theme="light"
           className={cn("w-full rounded-none shadow-none", SKY_CLOCK)}
         />
-        <p className="absolute bottom-0 left-0 p-2 text-xs font-bold">{ZONE_LABEL}</p>
+        <p className="absolute bottom-0 left-0 p-2 text-label">{ZONE_LABEL}</p>
       </div>
     </div>
   );

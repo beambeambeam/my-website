@@ -4,7 +4,7 @@ import { useInView, usePresence, useReducedMotion } from "motion/react";
 import type { UseInViewOptions } from "motion/react";
 import { useEffect, useRef } from "react";
 
-import { getTextSource, sweep } from "@/lib/pixel-sweep";
+import { getElementSource, sweep } from "@/lib/pixel-sweep";
 
 /** Duration of the pixel sweep out, in seconds. */
 const EXIT_DURATION = 0.6;
@@ -64,7 +64,11 @@ export const PixelatedTextReveal = ({
 
     const stop = canSweep
       ? sweep(textElement, canvas, {
-          getSource: async () => await getTextSource(textElement, text),
+          getSource: async () =>
+            await getElementSource(
+              textElement,
+              Number(getComputedStyle(textElement).fontSize.replace("px", "")),
+            ),
           direction: "right",
           reverse: !isPresent,
           colors,
@@ -77,7 +81,7 @@ export const PixelatedTextReveal = ({
     return () => {
       stop?.();
     };
-  }, [isPresent, active, reduceMotion, text, colors, duration, delay]);
+  }, [isPresent, active, reduceMotion, colors, duration, delay]);
 
   return (
     <span className={cn("relative inline-block", className)}>

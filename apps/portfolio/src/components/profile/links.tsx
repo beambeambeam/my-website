@@ -30,7 +30,7 @@ interface ProfileLinksProps {
 
 // Each row spans a two-column subgrid, so icons and usernames line up like table columns.
 export const ProfileLinks = ({ className }: ProfileLinksProps) => (
-  <ul className={cn("grid grid-cols-[auto_1fr] gap-y-1 text-sm text-muted-foreground", className)}>
+  <ul className={cn("grid grid-cols-[auto_1fr] gap-y-1 text-muted-foreground", className)}>
     {groups.flatMap(({ label, icon, items }) =>
       items.map(({ text, href }, index) => (
         <li key={href} className="col-span-2 grid grid-cols-subgrid">
