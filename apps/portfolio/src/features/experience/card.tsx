@@ -39,7 +39,7 @@ export const ExperienceCard = () => (
         <li
           key={company}
           className={cn(
-            "flex flex-col gap-1 px-4 py-3 text-heading transition-opacity duration-200 group-hover/list:not-hover:opacity-30 sm:px-6 @md:flex-row @md:items-center @md:gap-4",
+            "flex cursor-default flex-col gap-1 px-4 py-3 text-heading transition-opacity duration-200 group-hover/list:not-hover:opacity-30 sm:px-6 @md:flex-row @md:items-center @md:gap-4",
             end !== undefined && "opacity-50 hover:opacity-100",
           )}
         >
