@@ -94,9 +94,12 @@ const ProfileLink = ({ label, text, href }: Link) => {
 export const ProfileLinks = () => (
   <div className="flex h-full flex-col gap-1 py-3">
     <h2 className="px-4 text-eyebrow text-muted-foreground uppercase sm:px-6">Links</h2>
-    <ul className="flex flex-1 flex-col">
+    <ul className="group/list flex flex-1 flex-col">
       {links.map((link) => (
-        <li key={link.label} className="flex flex-1">
+        <li
+          key={link.label}
+          className="flex flex-1 transition-opacity duration-200 group-hover/list:not-hover:opacity-30"
+        >
           <ProfileLink {...link} />
         </li>
       ))}
