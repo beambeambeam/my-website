@@ -24,6 +24,9 @@ const FLICK = 0.15;
 /** Pointer travel before a press turns into a drag, in px. Below it, the press is a click. */
 const DRAG_THRESHOLD = 6;
 
+/** Distance to its target at which the deck counts as settled, in works. */
+const SETTLED = 0.1;
+
 interface Press {
   x: number;
   y: number;
@@ -50,6 +53,7 @@ export const useDeck = (
   const position = reduceMotion ? target : spring;
 
   const [active, setActive] = useState(0);
+  const [settled, setSettled] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const inView = useInView(ref);
@@ -59,7 +63,11 @@ export const useDeck = (
   const settleRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useMotionValueEvent(position, "change", (value) => {
+    const goal = target.get();
+
     setActive(wrap(0, count, Math.round(value)));
+    // Between works, as in a drag or a scroll, the deck never counts as settled.
+    setSettled(Number.isInteger(goal) && Math.abs(goal - value) < SETTLED);
   });
 
   /** Brings a work to the center the short way around. */
@@ -168,5 +176,5 @@ export const useDeck = (
     onPointerCancel: release,
   };
 
-  return { position, active, moveTo, handlers };
+  return { position, active, settled, moveTo, handlers };
 };

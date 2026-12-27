@@ -115,7 +115,7 @@ export const SelectedWorkCard = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
 
-  const { position, active, moveTo, handlers } = useDeck(
+  const { position, active, settled, moveTo, handlers } = useDeck(
     sectionRef,
     planeRef,
     works.length,
@@ -180,21 +180,23 @@ export const SelectedWorkCard = () => {
           </div>
           {/* The label of each card already has this text. */}
           <div aria-hidden="true">
-            {/* One key for both, so the name and description leave and arrive together. */}
+            {/* Both leave as soon as the deck moves, and arrive together once it settles. */}
             <AnimatePresence mode="wait">
-              <div key={name}>
-                <div className="h-7 text-title">
-                  <PixelatedTextSwap text={name} />
+              {settled && (
+                <div key={name}>
+                  <div className="h-7 text-title">
+                    <PixelatedTextSwap text={name} />
+                  </div>
+                  <m.p
+                    className="max-w-44 text-muted-foreground sm:max-w-72"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1, transition: { duration: 0.3, ease: "easeOut" } }}
+                    exit={{ opacity: 0, transition: { duration: 0.2, ease: "easeOut" } }}
+                  >
+                    {description}
+                  </m.p>
                 </div>
-                <m.p
-                  className="max-w-44 text-muted-foreground sm:max-w-72"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1, transition: { duration: 0.3, ease: "easeOut" } }}
-                  exit={{ opacity: 0, transition: { duration: 0.2, ease: "easeOut" } }}
-                >
-                  {description}
-                </m.p>
-              </div>
+              )}
             </AnimatePresence>
           </div>
         </div>
