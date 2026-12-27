@@ -17,7 +17,7 @@ export interface SwimmerInk {
 }
 
 const HAIR = "#2c2c31";
-const SKIN = "#ffffff";
+const SKIN = "#e8e3da";
 const SCALE_LINE = "#8f3238";
 const RED = "#cf5f63";
 const INK = "#141416";
