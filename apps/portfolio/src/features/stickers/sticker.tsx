@@ -25,6 +25,15 @@ const HOVER_DIRECTION = { x: -Math.SQRT1_2, y: Math.SQRT1_2 };
 /** Distance in px that an arrow key moves the sticker. */
 const KEY_STEP = PIXEL * 6;
 
+/** Time in seconds that a thrown sticker keeps its release speed. Sets how far it lands. */
+const THROW_TIME = 0.15;
+
+/** A pointer that rests longer than this in ms before the release does not throw. */
+const REST_TIME = 50;
+
+/** Shortest time in ms between two moves, so a tiny gap does not read as a huge speed. */
+const MIN_MOVE_TIME = 8;
+
 const KEY_MOVES = new Map([
   ["ArrowLeft", { x: -KEY_STEP, y: 0 }],
   ["ArrowRight", { x: KEY_STEP, y: 0 }],
@@ -52,6 +61,12 @@ interface Drag {
   /** Sticker position at the start, in px. */
   origin: Point;
   detached: boolean;
+  /** Distance from the start to the last pointer position, in px. */
+  offset: Point;
+  /** Speed of the last move, in px per second. */
+  velocity: Point;
+  /** Time of the last move, in ms. */
+  movedAt: number;
   /** Share of the drag that the sticker has caught up with, from 0 to 1. */
   follow: number;
 }
@@ -71,7 +86,7 @@ const getShare = (position: number, room: number) =>
 
 /**
  * A foil sticker inside its positioned parent. A drag first peels it from the far edge. A longer
- * drag takes it off, and it sticks where it is dropped. It never leaves the parent.
+ * drag takes it off, and it sticks where it is dropped or thrown. It never leaves the parent.
  */
 export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
   const { name, src, tilt, className } = design;
@@ -87,6 +102,9 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
   const dragRef = useRef<Drag | null>(null);
   const peelControlsRef = useRef<AnimationPlaybackControls | null>(null);
   const followControlsRef = useRef<AnimationPlaybackControls | null>(null);
+  const throwControlsRef = useRef<AnimationPlaybackControls[]>([]);
+  /** Position of the thrown sticker. The DOM is a frame behind it. */
+  const throwPositionRef = useRef<Point>({ x: 0, y: 0 });
   const [share, setShare] = useState<Point | null>(null);
   const reduceMotion = useReducedMotion() === true;
 
@@ -106,6 +124,14 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
     draw();
   });
 
+  const stopThrow = () => {
+    for (const controls of throwControlsRef.current) {
+      controls.stop();
+    }
+
+    throwControlsRef.current = [];
+  };
+
   useEffect(() => {
     let ignore = false;
 
@@ -123,6 +149,10 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
       ignore = true;
       peelControlsRef.current?.stop();
       followControlsRef.current?.stop();
+
+      for (const controls of throwControlsRef.current) {
+        controls.stop();
+      }
     };
   }, [src, tilt]);
 
@@ -151,6 +181,62 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
     }
   };
 
+  const land = () => {
+    poseRef.current.lifted = false;
+    animatePull(0);
+  };
+
+  /** Springs the sticker from where it is to where the release speed carries it, then lands it. */
+  const throwSticker = (
+    element: HTMLElement,
+    { origin, offset, follow }: Drag,
+    velocity: Point,
+  ) => {
+    const parent = element.offsetParent;
+
+    if (parent === null || reduceMotion) {
+      moveTo(element, { x: origin.x + offset.x, y: origin.y + offset.y });
+      land();
+
+      return;
+    }
+
+    const room = { x: parent.clientWidth - SIZE, y: parent.clientHeight - SIZE };
+    const keepInside = (axis: "x" | "y", value: number) => Math.min(room[axis], Math.max(0, value));
+
+    const position = {
+      x: keepInside("x", origin.x + offset.x * follow),
+      y: keepInside("y", origin.y + offset.y * follow),
+    };
+
+    throwPositionRef.current = position;
+    let moving = 2;
+
+    const throwAxis = (axis: "x" | "y") => {
+      const end = origin[axis] + offset[axis] + velocity[axis] * THROW_TIME;
+
+      return animate(position[axis], keepInside(axis, end), {
+        type: "spring",
+        duration: 0.5,
+        bounce: 0.2,
+        velocity: velocity[axis],
+        onUpdate: (value) => {
+          position[axis] = keepInside(axis, value);
+          moveTo(element, position);
+        },
+        onComplete: () => {
+          moving -= 1;
+
+          if (moving === 0) {
+            land();
+          }
+        },
+      });
+    };
+
+    throwControlsRef.current = [throwAxis("x"), throwAxis("y")];
+  };
+
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0 || !event.isPrimary) {
       return;
@@ -158,11 +244,19 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
 
     const element = event.currentTarget;
     element.setPointerCapture(event.pointerId);
+    stopThrow();
+    // A sticker caught in the air is already off the page, so it follows the pointer at once.
+    const caught = poseRef.current.lifted;
     dragRef.current = {
       pointer: { x: event.clientX, y: event.clientY },
-      origin: { x: element.offsetLeft, y: element.offsetTop },
-      detached: false,
-      follow: 0,
+      origin: caught
+        ? { ...throwPositionRef.current }
+        : { x: element.offsetLeft, y: element.offsetTop },
+      offset: { x: 0, y: 0 },
+      velocity: { x: 0, y: 0 },
+      movedAt: event.timeStamp,
+      detached: caught,
+      follow: caught ? 1 : 0,
     };
     onPick();
   };
@@ -177,6 +271,13 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
     const element = event.currentTarget;
     const x = event.clientX - drag.pointer.x;
     const y = event.clientY - drag.pointer.y;
+
+    if (x !== drag.offset.x || y !== drag.offset.y) {
+      const seconds = Math.max(event.timeStamp - drag.movedAt, MIN_MOVE_TIME) / 1000;
+      drag.velocity = { x: (x - drag.offset.x) / seconds, y: (y - drag.offset.y) / seconds };
+      drag.offset = { x, y };
+      drag.movedAt = event.timeStamp;
+    }
 
     const follow = () => {
       moveTo(element, {
@@ -219,16 +320,28 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
     });
   };
 
-  const handlePointerEnd = () => {
-    if (dragRef.current !== null) {
-      dragRef.current = null;
-      poseRef.current.lifted = false;
-      animatePull(0);
+  const handlePointerEnd = (event: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+
+    if (drag === null) {
+      return;
     }
+
+    dragRef.current = null;
+
+    if (!drag.detached) {
+      animatePull(0);
+
+      return;
+    }
+
+    followControlsRef.current?.stop();
+    const isThrown = event.type !== "pointercancel" && event.timeStamp - drag.movedAt <= REST_TIME;
+    throwSticker(event.currentTarget, drag, isThrown ? drag.velocity : { x: 0, y: 0 });
   };
 
   const handlePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType === "mouse" && dragRef.current === null) {
+    if (event.pointerType === "mouse" && dragRef.current === null && !poseRef.current.lifted) {
       poseRef.current.direction = HOVER_DIRECTION;
       animatePull(HOVER_PULL);
     }
@@ -246,6 +359,12 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
     if (move !== undefined) {
       event.preventDefault();
       const element = event.currentTarget;
+      stopThrow();
+
+      if (dragRef.current === null && poseRef.current.lifted) {
+        land();
+      }
+
       onPick();
       moveTo(element, { x: element.offsetLeft + move.x, y: element.offsetTop + move.y });
     }
