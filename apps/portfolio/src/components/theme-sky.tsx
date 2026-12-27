@@ -52,44 +52,28 @@ const SUN_PALETTE = ["#ffd65c", "#ffc042", "#ffa436", "#f98235", "#e95f35", "#d1
 /** Direction the color deepens. The tilt puts the light at the top left, as on the moon. */
 const FADE_ANGLE = Math.PI * 0.35;
 
-/** Distance from the center where the fade ends, in cells. It reaches into the rays. */
+/** Distance from the center where the fade ends, in cells. It reaches past the disc. */
 const FADE_RADIUS = GRID * 0.34;
 
 /** Share of each color band that dithers into the next. Below 1 leaves a strip of flat color. */
 const FADE_BLEND = 0.8;
 
-/** Eight bars, like the rays of the small toggle glyph. Sizes are in cells. */
-const RAY_STEP = Math.PI / 4;
-const RAY_START = 18.5;
-const RAY_END = 25;
-const RAY_HALF_WIDTH = 2;
-
 /** How far the fade has gone at an offset from the center, from 0 (gold) to 1 (red). */
 const getFade = (dx: number, dy: number) =>
   ((dx * Math.cos(FADE_ANGLE) + dy * Math.sin(FADE_ANGLE)) / FADE_RADIUS + 1) / 2;
 
-/** A disc with rays. One dithered fade from gold to red runs across the whole shape. */
+/** A disc with one dithered fade from gold to red. */
 const paintSun: Painter = (x, y) => {
   const dx = x + 0.5 - CENTER;
   const dy = y + 0.5 - CENTER;
 
-  if (Math.hypot(dx, dy) <= SUN_RADIUS) {
-    const offset = ((dither(x, y) - 0.5) * FADE_BLEND) / SUN_PALETTE.length;
-
-    return hex(band(SUN_PALETTE, getFade(dx, dy) + offset));
-  }
-
-  const angle = Math.round(Math.atan2(dy, dx) / RAY_STEP) * RAY_STEP;
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  const along = dx * cos + dy * sin;
-  const across = dy * cos - dx * sin;
-
-  if (along < RAY_START || along > RAY_END || Math.abs(across) > RAY_HALF_WIDTH) {
+  if (Math.hypot(dx, dy) > SUN_RADIUS) {
     return null;
   }
 
-  // A ray is too small to dither, so it takes the color at its base.
-  return hex(band(SUN_PALETTE, getFade(cos * RAY_START, sin * RAY_START)));
+  const offset = ((dither(x, y) - 0.5) * FADE_BLEND) / SUN_PALETTE.length;
+
+  return hex(band(SUN_PALETTE, getFade(dx, dy) + offset));
 };
 
 const MOON_RADIUS = GRID * 0.25;
@@ -262,7 +246,7 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
 
   return (
     <div className="absolute top-2 right-6 size-72 max-xl:hidden">
-      {/* Above the page, so it takes clicks. Covers only the disc, not the rays. */}
+      {/* Above the page, so it takes clicks. Covers only the disc. */}
       <button
         type="button"
         aria-label={label}
