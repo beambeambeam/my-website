@@ -57,17 +57,11 @@ const ProfileLink = ({ label, text, href }: Link) => {
         setActive(false);
       }}
       className={cn(
-        "flex min-w-0 flex-1 items-center px-4 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-6 md:py-0 lg:max-xl:pr-1",
+        "relative flex min-w-0 flex-1 items-center px-4 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-6 md:py-0 lg:max-xl:pr-1",
         href === undefined && "cursor-default",
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "h-3.5 shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none",
-          active ? "w-6" : "w-0",
-        )}
-      >
+      <span aria-hidden="true" className="absolute h-3.5">
         <AnimatePresence>
           {active && (
             <PixelatedSwap
@@ -84,7 +78,12 @@ const ProfileLink = ({ label, text, href }: Link) => {
           )}
         </AnimatePresence>
       </span>
-      <span className="truncate text-muted-foreground lg:max-xl:text-caption">
+      <span
+        className={cn(
+          "truncate text-muted-foreground transition-transform duration-200 ease-out motion-reduce:transition-none lg:max-xl:text-caption",
+          active && "max-w-[calc(100%-1.5rem)] translate-x-6",
+        )}
+      >
         <span className="font-medium text-foreground">{label}</span> {text}
       </span>
     </a>
