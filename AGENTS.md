@@ -29,4 +29,5 @@
 # Deploy
 
 - A push to `main` deploys the site through GitHub Actions. CI builds once and uploads the `dist` artifact. The deploy job publishes that artifact with Wrangler to the Worker `portfolio`.
+- When a change touches only docs or editor settings, CI runs only the format check and does not deploy. The path list is in the `changes` job in `.github/workflows/ci.yml`.
 - Do not run `bun run deploy` unless the owner asks. It publishes to `thisisbeam.fyi`.
