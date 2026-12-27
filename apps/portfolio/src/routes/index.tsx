@@ -70,6 +70,7 @@ const HomeComponent = () => {
           </Block>
           <Block cols={4} rows={3} className="relative">
             <SelectedWorkCard />
+            {snowing && <SnowBank rows={6} />}
           </Block>
           <Block cols={4}>
             <PixelatedBlockReveal>
