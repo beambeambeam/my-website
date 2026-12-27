@@ -20,8 +20,12 @@ interface BlockProps {
   className?: string;
 }
 
+/**
+ * Draws its grid lines as an outline in the gap around it. The block stays transparent, so what
+ * sits behind the page, like the sun, shows through between the lines.
+ */
 export const Block = ({ children, cols = 1, rows = 1, className }: BlockProps) => (
-  <div className={cn("min-w-0 bg-background", colSpans[cols], rowSpans[rows], className)}>
+  <div className={cn("min-w-0 outline outline-border", colSpans[cols], rowSpans[rows], className)}>
     {children}
   </div>
 );
