@@ -186,8 +186,9 @@
    * tighter lines and tracking. Register a new role in `lib/utils.ts`, so `cn` knows it is a size.
    */
 
-  /* Page headline. Grows with the viewport from 24px to 36px. */
-  --text-display: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+  /* Page headline. Grows with the viewport from 16px to 36px. Phones use 5vw, so the home title fits
+     on one line. */
+  --text-display: clamp(1rem, min(5vw, 1.25rem + 1.25vw), 2.25rem);
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.03em;
   --text-display--font-weight: 500;
