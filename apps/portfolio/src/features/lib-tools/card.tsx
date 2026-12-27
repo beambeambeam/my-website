@@ -7,6 +7,7 @@ import { PixelatedTextSwap } from "@/components/pixelated/text-swap";
 import { toolCategories } from "@/features/lib-tools/data";
 import type { Tool } from "@/features/lib-tools/data";
 import { PixelatedLogo } from "@/features/lib-tools/pixelated-logo";
+import { StickerSheet } from "@/features/stickers/sticker-sheet";
 
 interface HoveredTool {
   category: string;
@@ -26,7 +27,7 @@ export const LibsToolsCard = () => {
       <div>
         <h2 className="sr-only">Libs &amp; Tools</h2>
         <div className="grid md:grid-cols-[max-content_minmax(0,1fr)]">
-          <div className="flex w-fit flex-col gap-1 px-4 py-3 sm:px-6">
+          <StickerSheet className="flex flex-col gap-1 px-4 py-3 max-md:min-h-64 sm:px-6">
             <p className="text-eyebrow text-muted-foreground uppercase">I work a lot with</p>
             <div
               aria-hidden="true"
@@ -47,7 +48,7 @@ export const LibsToolsCard = () => {
                 </AnimatePresence>
               </div>
             </div>
-          </div>
+          </StickerSheet>
           <div className="flex flex-col border-t md:border-t-0 md:border-l">
             {toolCategories.map((category) => (
               <div
