@@ -20,6 +20,8 @@ export interface Work {
   /** Paragraphs of the full story, shown in the dialog. */
   details: string[];
   tools: { name: string; stickerSrc: string }[];
+  githubUrl: string;
+  liveUrl: string;
   /** Cover image, 16:10. */
   coverSrc: string;
   /** Classes that place the cover over its backdrop. It may run off the edges of the card. */
@@ -41,6 +43,8 @@ export const works: Work[] = [
       "Staff actions leave a signed audit log in PostgreSQL with private data removed, and request logs go to Loki and Better Stack.",
     ],
     tools: [tools.typescript, tools.react, tools.tailwind, tools.postgresql, tools.docker],
+    githubUrl: "https://github.com/beambeambeam/bmhk-2026",
+    liveUrl: "https://2026.bangmodhackathon.com",
     coverSrc: "/statics/works/bmhk-2026-web-1.webp",
     coverClassName: "top-[16%] left-[14%] w-full",
     backdrop: {
@@ -66,6 +70,8 @@ export const works: Work[] = [
       "I started the project and wrote most of it, with four other contributors. It is a React app with TanStack Router, in Thai and English, and the code is public on GitHub.",
     ],
     tools: [tools.typescript, tools.react, tools.tailwind, tools.zod, tools.cloudflare],
+    githubUrl: "https://github.com/work-wide-web-kmutt/tarang-rian",
+    liveUrl: "https://tarang-rian.dekcpe.link",
     coverSrc: "/statics/works/tarang-rian-web-1.webp",
     coverClassName: "bottom-[15%] left-[11%] w-full",
     backdrop: {
@@ -98,6 +104,8 @@ export const works: Work[] = [
       tools.cloudflare,
       tools.docker,
     ],
+    githubUrl: "https://github.com/cpe-kmutt-student/bmhk-2025",
+    liveUrl: "https://2025.bangmodhackathon.com",
     coverSrc: "/statics/works/bmhk-2025-web-1.webp",
     coverClassName: "top-[20%] right-[12%] w-full",
     backdrop: {
@@ -130,6 +138,8 @@ export const works: Work[] = [
       tools.cloudflare,
       tools.docker,
     ],
+    githubUrl: "https://github.com/cpe-kmutt-student/comcamp36",
+    liveUrl: "https://36.comcamp.io",
     coverSrc: "/statics/works/comcamp36-web-1.webp",
     coverClassName: "top-[22%] left-[10%] w-4/5",
     backdrop: {

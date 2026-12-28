@@ -1,3 +1,6 @@
+import { ArrowUpRight01Icon, GithubIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { buttonVariants } from "@my-website/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +15,9 @@ import { StickerSheet } from "@/features/stickers/sticker-sheet";
 
 /** Rotation of each sticker in radians. Repeats for longer lists. */
 const TILTS = [-0.14, 0.1, 0.16, -0.08, -0.12];
+
+/** Sharp corners, like the cards, and tall enough for a finger. */
+const LINK_CLASSES = "h-10 gap-2 rounded-none px-4 text-body font-medium";
 
 interface WorkDialogProps {
   work: Work;
@@ -66,6 +72,29 @@ export const WorkDialog = ({ work, open, onOpenChange }: WorkDialogProps) => {
                     <p key={paragraph}>{paragraph}</p>
                   ))}
                 </DialogDescription>
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-eyebrow text-muted-foreground uppercase">Check it out</h3>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={work.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonVariants({ variant: "outline", className: LINK_CLASSES })}
+                    >
+                      <HugeiconsIcon icon={GithubIcon} strokeWidth={2} />
+                      GitHub
+                    </a>
+                    <a
+                      href={work.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={buttonVariants({ className: LINK_CLASSES })}
+                    >
+                      Live
+                      <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2} />
+                    </a>
+                  </div>
+                </div>
               </>
             )}
           </StickerSheet>
