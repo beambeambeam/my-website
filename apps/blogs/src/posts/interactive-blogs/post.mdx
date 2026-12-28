@@ -7,7 +7,7 @@ Short story. I have seen a lot of interactive blogs, and a lot of them are very 
 
 <Scene>
 
-Go on, touch the words. Make the box <Trigger to="stiff">snap</Trigger>, <Trigger to="loose">swing</Trigger>, <Trigger to="damped">creep</Trigger>, or <Trigger to="heavy">drag its weight</Trigger>.
+Touch the words. Make the box <Trigger to="stiff">snap</Trigger>, <Trigger to="loose">swing</Trigger>, <Trigger to="damped">creep</Trigger>, or <Trigger to="heavy">drag its weight</Trigger>.
 
 <SpringDemo />
 
@@ -15,7 +15,7 @@ Go on, touch the words. Make the box <Trigger to="stiff">snap</Trigger>, <Trigge
 
 ## Here’s how I do it
 
-I am lazy, so the rule is simple: writing a post must feel like writing Markdown. Everything else is set up once.
+I am lazy, so the rule is simple so -> writing a post must feel like writing Markdown. Everything like Styling Animation Setup should be the same and resuable.
 
 ### 1. Write in MDX
 
@@ -104,8 +104,6 @@ The build writes every post to an HTML file. You can read this before any JavaSc
 
 ## Here are some cool demos I made
 
-Same trick, more math. These three are ideas from machine learning, and they all run live in your browser. The code draws only while something moves.
-
 ### Ask the neighbors
 
 <Scene initial={{ k: 7 }}>
@@ -139,5 +137,7 @@ Training a model is a walk downhill in the dark. You feel the slope under your f
 Marbles that <Trigger to="forget" set={{ momentum: 0 }}>forget their speed</Trigger> stop in the first dip they find. Let them <Trigger to="keep" set={{ momentum: 95 }}>keep most of it</Trigger>, and some roll through a small dip and find a deeper one. Each marble now keeps <Scrub name="momentum" label="Speed that a marble keeps" min={0} max={97} unit="%" /> of its speed at every step.
 
 <DescentDemo />
+
+With this now I a cool blog site!
 
 </Scene>
