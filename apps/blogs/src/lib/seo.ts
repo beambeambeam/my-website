@@ -7,10 +7,12 @@ interface SeoOptions {
   path: string;
   /** ISO date. Marks the page as an article. */
   published?: string;
+  /** ISO date of the last edit. */
+  edited?: string;
 }
 
 /** The title, link preview, and canonical URL of one page. */
-export const seo = ({ title, description, path, published }: SeoOptions) => {
+export const seo = ({ title, description, path, published, edited }: SeoOptions) => {
   const url = `${SITE_URL}${path}`;
 
   return {
@@ -24,6 +26,7 @@ export const seo = ({ title, description, path, published }: SeoOptions) => {
       ...(published === undefined
         ? []
         : [{ property: "article:published_time", content: published }]),
+      ...(edited === undefined ? [] : [{ property: "article:modified_time", content: edited }]),
     ],
     links: [{ rel: "canonical", href: url }],
   };

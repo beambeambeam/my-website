@@ -11,6 +11,8 @@ export const posts = [
       "I kept seeing cool interactive blogs, so I made one. How it works, and three machine learning demos to play with.",
     /** ISO date, such as `2026-12-28`. */
     date: "2026-12-28",
+    /** ISO date of the last change that a reader would notice. */
+    edited: "2026-12-28",
     Content: lazyRouteComponent(async () => await import("./interactive-blogs/post.mdx")),
   },
 ];

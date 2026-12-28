@@ -17,7 +17,7 @@
 
 # Blog posts
 
-- Write a post in `apps/blogs/src/posts/<slug>/post.mdx`. Keep its demos in the same folder. Add the post at the top of `apps/blogs/src/posts/index.ts`. The build finds a post through its link in the list.
+- Write a post in `apps/blogs/src/posts/<slug>/post.mdx`. Keep its demos in the same folder. Add the post at the top of `apps/blogs/src/posts/index.ts`. When you change the text or a demo of a post, set its `edited` date. The build finds a post through its link in the list.
 - `apps/blogs/src/components/prose.tsx` styles the Markdown, so do not put classes in a post.
 - To connect text to a demo, wrap both in `<Scene>`. `<Trigger to="name">` plays a cue, and the demo reads it with `useScene`. `<Scrub name="value">` is a number that the reader drags. Set its first value with `initial` on the `Scene`.
 

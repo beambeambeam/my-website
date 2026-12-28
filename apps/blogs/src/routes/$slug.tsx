@@ -13,11 +13,16 @@ const PostComponent = () => {
     return null;
   }
 
-  const { title, date, Content } = post;
+  const { title, date, edited, Content } = post;
 
   return (
     <article className="max-w-184 text-prose">
-      <PostDate date={date} className="block" />
+      <div className="flex flex-wrap justify-between gap-x-6 text-body text-muted-foreground">
+        <PostDate date={date} />
+        <span>
+          Last edited <PostDate date={edited} />
+        </span>
+      </div>
       <h1 className="mt-1 mb-8 text-display">{title}</h1>
       <Content components={proseComponents} />
     </article>
@@ -45,6 +50,7 @@ export const Route = createFileRoute("/$slug")({
           description: post.description,
           path: `/${post.slug}`,
           published: post.date,
+          edited: post.edited,
         })
       : {};
   },
