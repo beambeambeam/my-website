@@ -17,7 +17,7 @@ export interface Work {
   name: string;
   /** One line, shown beside the deck. */
   description: string;
-  /** Paragraphs of the full story, shown in the dialog. */
+  /** Short paragraphs, shown in the dialog. */
   details: string[];
   tools: { name: string; stickerSrc: string }[];
   githubUrl: string;
@@ -36,11 +36,10 @@ export interface Work {
 export const works: Work[] = [
   {
     name: "Bangmod Hackathon 2026",
-    description: "Website, staff app, API, and Discord bot for a national coding contest.",
+    description: "Led a very big team, with more traffic than last year.",
     details: [
-      "Bangmod Hackathon is a C/C++ programming contest for Thai high school and vocational students, run by Computer Engineering at KMUTT.",
-      "As lead full-stack developer, I built the website, the staff app, the API, and a Discord bot. Together they cover registration, document review, check-in, round confirmation, and scoring.",
-      "Staff actions leave a signed audit log in PostgreSQL with private data removed, and request logs go to Loki and Better Stack.",
+      "I led a very big team to build the website, staff app, API, and Discord bot. We moved a lot of our workflow from paper to online.",
+      "It got more traffic than last year.",
     ],
     tools: [tools.typescript, tools.react, tools.tailwind, tools.postgresql, tools.docker],
     githubUrl: "https://github.com/beambeambeam/bmhk-2026",
@@ -63,11 +62,10 @@ export const works: Work[] = [
   },
   {
     name: "Tarang Rian",
-    description: "Course planner for general electives at KMUTT.",
+    description: "A class schedule maker with no paywall, made with friends.",
     details: [
-      "Tarang Rian means class schedule in Thai. It helps KMUTT students plan their general electives before registration opens.",
-      "Students search courses by day, time, and term, then place classes on a weekly timetable. They can also add their own classes, and import or export the whole plan.",
-      "I started the project and wrote most of it, with four other contributors. It is a React app with TanStack Router, in Thai and English, and the code is public on GitHub.",
+      "Tarang Rian means class schedule in Thai.",
+      "I had no good place to put my classes. Every app had a paywall or did not look good, so my friends and I made our own.",
     ],
     tools: [tools.typescript, tools.react, tools.tailwind, tools.zod, tools.cloudflare],
     githubUrl: "https://github.com/work-wide-web-kmutt/tarang-rian",
@@ -90,11 +88,10 @@ export const works: Work[] = [
   },
   {
     name: "Bangmod Hackathon 2025",
-    description: "Registration site and staff app for 300+ teams.",
+    description: "Led a team of 6. 300+ teams and 1,200+ participants.",
     details: [
-      "The registration website and staff app for Bangmod Hackathon 2025. I led a team of 6 as lead web developer.",
-      "It took in more than 300 teams and 1,200 participants. Staff used it to verify documents, follow registrations, and record awards.",
-      "After the contest, it delivered more than 1,000 personalized PDF certificates. It is a monorepo with Next.js, Hono, and PostgreSQL.",
+      "I led a team of 6 as lead web developer.",
+      "The site took in more than 300 teams and 1,200 participants.",
     ],
     tools: [
       tools.typescript,
@@ -124,11 +121,10 @@ export const works: Work[] = [
   },
   {
     name: "ComCamp 36",
-    description: "Registration site and staff app for a camp with 2,000+ sign-ups.",
+    description: "Led a team of 10. 2,000+ users in one month.",
     details: [
-      "ComCamp is a five-day camp where high school students try computer engineering at KMUTT. I led a team of 10 to design and build its registration and staff websites.",
+      "I led a team of 10 to design and build the registration site and staff app.",
       "More than 2,000 users registered within one month.",
-      "The staff website cut document review from a month to a week. The stack is Next.js, NestJS, PostgreSQL, and Supabase.",
     ],
     tools: [
       tools.typescript,
