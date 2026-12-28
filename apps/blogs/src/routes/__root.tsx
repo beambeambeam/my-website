@@ -19,10 +19,8 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
         {/* The same page frame as the portfolio: side lines that run the full height. */}
         <div className="mx-auto min-h-dvh w-full max-w-340 border-x">
           <Header />
-          <main className="relative grid grid-cols-4 px-gutter pt-16 pb-rest lg:grid-cols-8">
-            <div className="col-span-full md:col-span-3 md:col-start-2 lg:col-span-6 lg:col-start-3">
-              {children}
-            </div>
+          <main className="relative px-gutter pt-16 pb-rest">
+            <div className="mx-auto max-w-184">{children}</div>
           </main>
         </div>
       </ThemeProvider>
