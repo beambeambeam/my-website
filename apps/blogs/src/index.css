@@ -1,1 +1,6 @@
 @import "@my-website/ui/globals.css";
+
+@theme {
+  /* The shared `font-mono` is Geist Sans, so code uses the monospace font of the system. */
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}

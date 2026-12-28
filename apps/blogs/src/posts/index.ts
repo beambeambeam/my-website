@@ -1,21 +1,17 @@
-import type { MDXContent } from "mdx/types";
+import { lazyRouteComponent } from "@tanstack/react-router";
 
-interface Post {
-  /** The path of the post: `blogs.thisisbeam.fyi/{slug}`. */
-  slug: string;
-  title: string;
-  /** ISO date, such as `2026-12-28`. */
-  date: string;
-  /** Loads the text and its demos only when a reader opens the post. */
-  load: () => Promise<{ default: MDXContent }>;
-}
-
-/** Newest first. */
-export const posts: Post[] = [
+/** Newest first. Each `Content` loads only when a reader opens the post. */
+export const posts = [
   {
-    slug: "springs",
-    title: "Why springs feel good",
+    /** The path of the post: `blogs.thisisbeam.fyi/{slug}`. */
+    slug: "interactive-blogs",
+    title: "How I make interactive blogs",
+    /** Shows in search results and link previews. */
+    description: "Plain Markdown, with words that move the demo below them.",
+    /** ISO date, such as `2026-12-28`. */
     date: "2026-12-28",
-    load: async () => await import("./springs/post.mdx"),
+    Content: lazyRouteComponent(async () => await import("./interactive-blogs/post.mdx")),
   },
 ];
+
+export const getPost = (slug: string) => posts.find((post) => post.slug === slug);

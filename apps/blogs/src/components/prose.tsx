@@ -26,4 +26,10 @@ export const proseComponents: MDXComponents = {
   blockquote: ({ children }) => (
     <blockquote className="my-6 border-l pl-6 text-muted-foreground">{children}</blockquote>
   ),
+  pre: ({ children }) => (
+    <pre className="font-code my-6 overflow-x-auto border p-4 text-body">{children}</pre>
+  ),
+  code: ({ children }) => (
+    <code className="font-code not-in-[pre]:bg-muted not-in-[pre]:px-1">{children}</code>
+  ),
 };

@@ -1,16 +1,19 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useEffect } from "react";
 
 import { PostDate } from "@/components/post-date";
 import { proseComponents } from "@/components/prose";
-import { posts } from "@/posts";
+import { seo } from "@/lib/seo";
+import { getPost } from "@/posts";
 
 const PostComponent = () => {
-  const { title, date, Content } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const post = getPost(slug);
 
-  useEffect(() => {
-    document.title = `${title} | Beam`;
-  }, [title]);
+  if (!post) {
+    return null;
+  }
+
+  const { title, date, Content } = post;
 
   return (
     <article className="max-w-[65ch] text-prose">
@@ -23,16 +26,27 @@ const PostComponent = () => {
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
-    const post = posts.find(({ slug }) => slug === params.slug);
+    const post = getPost(params.slug);
 
     if (!post) {
       // oxlint-disable-next-line typescript/only-throw-error -- TanStack Router catches this object.
       throw notFound();
     }
 
-    const { default: Content } = await post.load();
+    // With the text loaded, the build writes it into the HTML.
+    await post.Content.preload?.();
+  },
+  head: ({ params }) => {
+    const post = getPost(params.slug);
 
-    return { title: post.title, date: post.date, Content };
+    return post
+      ? seo({
+          title: post.title,
+          description: post.description,
+          path: `/${post.slug}`,
+          published: post.date,
+        })
+      : {};
   },
   component: PostComponent,
 });

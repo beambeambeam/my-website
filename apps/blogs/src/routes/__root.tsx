@@ -1,22 +1,49 @@
-import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
 import { Header } from "@/components/header";
+import { NotFound } from "@/components/not-found";
 
 import "@/index.css";
 
-const RootComponent = () => (
-  // The same page frame as the portfolio: side lines that run the full height.
-  <div className="mx-auto min-h-dvh w-full max-w-340 border-x">
-    <Header />
-    <main className="grid grid-cols-4 px-gutter pt-16 pb-rest lg:grid-cols-8">
-      <div className="col-span-full md:col-span-3 md:col-start-2 lg:col-span-6 lg:col-start-3">
-        <Outlet />
+const RootDocument = ({ children }: { children: ReactNode }) => (
+  <html lang="en" className="dark scheme-dark">
+    <head>
+      <HeadContent />
+    </head>
+    <body>
+      {/* The same page frame as the portfolio: side lines that run the full height. */}
+      <div className="mx-auto min-h-dvh w-full max-w-340 border-x">
+        <Header />
+        <main className="grid grid-cols-4 px-gutter pt-16 pb-rest lg:grid-cols-8">
+          <div className="col-span-full md:col-span-3 md:col-start-2 lg:col-span-6 lg:col-start-3">
+            {children}
+          </div>
+        </main>
       </div>
-    </main>
-  </div>
+      <Scripts />
+    </body>
+  </html>
 );
 
 export const Route = createRootRoute({
-  component: RootComponent,
-  notFoundComponent: () => <h1 className="text-body text-muted-foreground">Page not found.</h1>,
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#141414" },
+      { property: "og:site_name", content: "Beam Blog" },
+      { property: "og:image", content: "https://thisisbeam.fyi/statics/seo/og-image.png" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "https://thisisbeam.fyi/statics/seo/favicon.svg",
+      },
+    ],
+  }),
+  shellComponent: RootDocument,
+  notFoundComponent: NotFound,
 });

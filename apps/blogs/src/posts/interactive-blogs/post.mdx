@@ -1,0 +1,48 @@
+import { SpringDemo } from "./spring-demo";
+
+I wanted posts where the words do something. I did not want to build a new page by hand each time. So I write plain Markdown, and drop in a component where the text needs one.
+
+<Scene>
+
+Try it. Make the box <Trigger to="stiff">snap</Trigger>, <Trigger to="loose">swing</Trigger>, <Trigger to="damped">creep</Trigger>, or <Trigger to="heavy">drag its weight</Trigger>.
+
+<SpringDemo />
+
+Now move between those words before the box comes to rest. It keeps its speed and turns around, because it runs on a spring and not on a clock.
+
+</Scene>
+
+## The post is one file
+
+Each post is an MDX file. MDX is Markdown that can also hold React components. This is the part above, made shorter:
+
+```mdx
+<Scene>
+
+Make the box <Trigger to="stiff">snap</Trigger>.
+
+<SpringDemo />
+
+</Scene>
+```
+
+## The words are buttons
+
+A `Trigger` is a button that looks like text. Hover it, tap it, or reach it with the Tab key, and it sends a name, such as `stiff`. The `Scene` around it remembers the last name. The demo reads that name and picks a spring:
+
+```tsx
+const { cue } = useScene();
+const spring = SPRINGS.get(cue.name ?? "") ?? BASE;
+```
+
+The trigger knows nothing about the box. The next post can bring a new demo and keep the same trigger.
+
+## The style comes for free
+
+One file gives headings, paragraphs, lists, and code their size and spacing. I type `## The style comes for free` and keep writing.
+
+## The text does not wait
+
+The build turns every post into plain HTML. The words are on the page before any JavaScript runs, and a shared link shows the right title. Then React starts, and the box begins to listen.
+
+If you ask your device for less motion, the box jumps instead.

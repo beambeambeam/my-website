@@ -11,13 +11,13 @@
 
 # Site
 
-- `apps/portfolio` and `apps/blogs` are client-only Vite SPAs. The blogs are at `https://blogs.thisisbeam.fyi`.
-- All SEO tags of the portfolio are in `apps/portfolio/index.html`. Do not add `head()` metadata to a route.
+- `apps/portfolio` is a client-only Vite SPA. All its SEO tags are in `apps/portfolio/index.html`. Do not add `head()` metadata to its routes.
+- `apps/blogs` is a TanStack Start app at `https://blogs.thisisbeam.fyi`. The build prerenders each page to static HTML, and no server runs. Set the metadata of a page with `seo` in the `head()` of its route.
 - The site URL `https://thisisbeam.fyi` is written in `apps/portfolio/index.html`, `apps/portfolio/public/robots.txt`, and `apps/portfolio/public/sitemap.xml`. Change all three together.
 
 # Blog posts
 
-- Write a post in `apps/blogs/src/posts/<slug>/post.mdx`. Keep its demos in the same folder. Add the post at the top of `apps/blogs/src/posts/index.ts`.
+- Write a post in `apps/blogs/src/posts/<slug>/post.mdx`. Keep its demos in the same folder. Add the post at the top of `apps/blogs/src/posts/index.ts`. The build finds a post through its link in the list.
 - `apps/blogs/src/components/prose.tsx` styles the Markdown, so do not put classes in a post.
 - To connect text to a demo, wrap both in `<Scene>`. `<Trigger to="name">` plays a cue, and the demo reads it with `useScene`.
 
