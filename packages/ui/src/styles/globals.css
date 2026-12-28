@@ -228,6 +228,12 @@
   --text-lead--letter-spacing: -0.01em;
   --text-lead--font-weight: 400;
 
+  /* The text of a blog post. Its lines are looser, for long reading. */
+  --text-prose: 1.0625rem;
+  --text-prose--line-height: 1.7;
+  --text-prose--letter-spacing: -0.005em;
+  --text-prose--font-weight: 400;
+
   /* Default text. Add `font-medium` for the name of a row. */
   --text-body: 0.875rem;
   --text-body--line-height: calc(1.25 / 0.875);

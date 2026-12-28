@@ -115,6 +115,12 @@ jobs:
           path: apps/portfolio/dist
           retention-days: 7
           if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blogs-dist
+          path: apps/blogs/dist
+          retention-days: 7
+          if-no-files-found: error
 
   deploy:
     name: Deploy
@@ -137,9 +143,19 @@ jobs:
         with:
           name: portfolio-dist
           path: apps/portfolio/dist
-      - name: Deploy the built assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: blogs-dist
+          path: apps/blogs/dist
+      - name: Deploy the portfolio
         run: bun x wrangler deploy
         working-directory: apps/portfolio
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy the blogs
+        run: bun x wrangler deploy
+        working-directory: apps/blogs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

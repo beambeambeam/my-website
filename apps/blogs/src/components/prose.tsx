@@ -1,0 +1,29 @@
+import type { MDXComponents } from "mdx/types";
+import type { ComponentProps } from "react";
+
+import { Scene, Trigger } from "@/components/scene";
+
+/** Styles plain Markdown, and gives every post `Scene` and `Trigger` without an import. */
+export const proseComponents: MDXComponents = {
+  Scene,
+  Trigger,
+  h2: ({ children }) => <h2 className="mt-12 mb-3 text-title">{children}</h2>,
+  p: ({ children }) => <p className="my-6 text-pretty">{children}</p>,
+  a: ({ children, href }: ComponentProps<"a">) => (
+    <a
+      href={href}
+      className="underline underline-offset-4 focus-ring transition-colors duration-150 hover:text-muted-foreground"
+    >
+      {children}
+    </a>
+  ),
+  ul: ({ children }) => (
+    <ul className="my-6 list-disc space-y-1 pl-6 marker:text-muted-foreground">{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="my-6 list-decimal space-y-1 pl-6 marker:text-muted-foreground">{children}</ol>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="my-6 border-l pl-6 text-muted-foreground">{children}</blockquote>
+  ),
+};
