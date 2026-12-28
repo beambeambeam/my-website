@@ -23,7 +23,7 @@ const BAYER = [
   [15, 7, 13, 5],
 ];
 
-const dither = (x: number, y: number) => (BAYER[y % 4][x % 4] + 0.5) / 16;
+const dither = (x: number, y: number) => ((BAYER[y % 4]?.[x % 4] ?? 0) + 0.5) / 16;
 
 /** Stable noise in [0, 1) for a cell. */
 const hash = (x: number, y: number) => {
@@ -42,11 +42,11 @@ const hex = (color: string): Rgba => [
 ];
 
 /** Picks a palette band for `value` in [0, 1]. */
-const band = (palette: string[], value: number) =>
-  palette[Math.min(palette.length - 1, Math.floor(clamp(value) * palette.length))];
+const band = (palette: readonly string[], value: number) =>
+  palette[Math.min(palette.length - 1, Math.floor(clamp(value) * palette.length))] ?? "#000000";
 
 const SUN_RADIUS = GRID * 0.25;
-const SUN_PALETTE = ["#ffd65c", "#ffc042", "#ffa436", "#f98235", "#e95f35", "#d1463a"];
+const SUN_PALETTE = ["#ffd65c", "#ffc042", "#ffa436", "#f98235", "#e95f35", "#d1463a"] as const;
 
 /** Direction the color deepens. The tilt puts the light at the top left, as on the moon. */
 const FADE_ANGLE = Math.PI * 0.35;
@@ -76,14 +76,16 @@ const paintSun: Painter = (x, y) => {
 };
 
 const MOON_RADIUS = GRID * 0.25;
-const MOON_PALETTE = ["#3b404b", "#5e6471", "#8b909a", "#b7bbc3", "#dcdfe5", "#f3f4f7"];
+const MOON_PALETTE = ["#3b404b", "#5e6471", "#8b909a", "#b7bbc3", "#dcdfe5", "#f3f4f7"] as const;
 
 /** Light comes from the top left, toward the viewer. */
 const LIGHT = (() => {
-  const [x, y, z] = [-0.45, -0.55, 0.7];
+  const x = -0.45;
+  const y = -0.55;
+  const z = 0.7;
   const length = Math.hypot(x, y, z);
 
-  return [x / length, y / length, z / length];
+  return { x: x / length, y: y / length, z: z / length };
 })();
 
 /** Dark seas, in units of the moon radius from its center. */
@@ -114,7 +116,7 @@ const paintMoon: Painter = (x, y) => {
   }
 
   const dz = Math.sqrt(1 - distance ** 2);
-  const light = Math.max(0, dx * LIGHT[0] + dy * LIGHT[1] + dz * LIGHT[2]);
+  const light = Math.max(0, dx * LIGHT.x + dy * LIGHT.y + dz * LIGHT.z);
   let shade = 0.2 + 0.8 * light;
 
   for (const sea of MARIA) {
@@ -128,7 +130,7 @@ const paintMoon: Painter = (x, y) => {
 
     if (offset < crater.radius) {
       // The rim facing the light catches it and the floor sits in shadow.
-      const facing = (dx - crater.x) * LIGHT[0] + (dy - crater.y) * LIGHT[1] > 0;
+      const facing = (dx - crater.x) * LIGHT.x + (dy - crater.y) * LIGHT.y > 0;
       shade += offset > crater.radius * 0.6 && facing ? 0.1 : -0.12;
     }
   }
@@ -270,7 +272,7 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
           >
             {reflected ? (
               <span
-                className="motion-safe:animate-ripple block size-full [image-rendering:pixelated]"
+                className="block size-full [image-rendering:pixelated] motion-safe:animate-ripple"
                 style={{
                   backgroundImage: `url(${src})`,
                   backgroundSize: `${RIPPLE_FRAMES * 100}% 100%`,

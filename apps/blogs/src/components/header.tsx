@@ -11,7 +11,7 @@ const backIcon = <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={1.5} classNa
 /** Goes one level up: from a post to the list, and from the list to the portfolio. */
 export const Header = () => {
   const hydrated = useHydrated();
-  const onList = useMatch({ from: "/", shouldThrow: false }) !== undefined;
+  const onList = useMatch({ from: "/_frame/", shouldThrow: false }) !== undefined;
 
   return (
     <header className="flex items-center justify-between border-b px-gutter">

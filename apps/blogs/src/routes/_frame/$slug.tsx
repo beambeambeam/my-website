@@ -35,7 +35,7 @@ const PostComponent = () => {
   );
 };
 
-export const Route = createFileRoute("/$slug")({
+export const Route = createFileRoute("/_frame/$slug")({
   loader: async ({ params }) => {
     const post = getPost(params.slug);
 

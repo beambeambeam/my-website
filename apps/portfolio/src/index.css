@@ -1,19 +1,5 @@
 @import "@my-website/ui/globals.css";
 
-@theme {
-  /* Plays the 32 frames of the reflection in `theme-sky.tsx`. */
-  --animate-ripple: ripple 4s steps(32, jump-none) infinite;
-
-  @keyframes ripple {
-    from {
-      background-position: 0% 0;
-    }
-    to {
-      background-position: 100% 0;
-    }
-  }
-}
-
 /* The snow behind a dialog repaints all the time, so a blur over it would never rest. */
 [data-slot="dialog-overlay"] {
   backdrop-filter: none;

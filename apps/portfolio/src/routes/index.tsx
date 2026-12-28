@@ -1,8 +1,10 @@
+import { Footer } from "@my-website/ui/components/footer";
+import { ThemeSky } from "@my-website/ui/components/theme-sky";
+import { ThemeToggle } from "@my-website/ui/components/theme-toggle";
 import { cn } from "@my-website/ui/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 
-import { Footer } from "@/components/footer";
 import { GradualBlur } from "@/components/gradual-blur";
 import { Block } from "@/components/grid/block";
 import { Grid } from "@/components/grid/grid";
@@ -11,7 +13,6 @@ import { PixelatedTextReveal } from "@/components/pixelated/text-reveal";
 import { ProfileAvatar } from "@/components/profile/avatar";
 import { ProfileBar } from "@/components/profile/bar";
 import { ProfileLinks } from "@/components/profile/links";
-import { ThemeSky } from "@/components/theme-sky";
 import { ExperienceCard } from "@/features/experience/card";
 import { LibsToolsCard } from "@/features/lib-tools/card";
 import { LocalTimeCard } from "@/features/local-time/card";
@@ -35,6 +36,8 @@ const HomeComponent = () => {
 
   return (
     <main>
+      {/* The offset lines the glyph up with the gutter, not its larger hit area. */}
+      <ThemeToggle className="fixed top-0 left-[calc(var(--gutter)-0.375rem)] z-20 xl:hidden" />
       <ThemeSky />
       {/* The side borders run the full page height, past the grid and the footer. */}
       <div className="mx-auto flex min-h-dvh w-full max-w-340 flex-col border-x pt-8">
