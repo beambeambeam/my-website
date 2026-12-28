@@ -47,7 +47,7 @@
 
 # Deploy
 
-- A push to `main` deploys the site through GitHub Actions. CI builds once and uploads the `dist` artifact of each app. The deploy job publishes them with Wrangler to the Workers `portfolio` and `blogs`.
+- A push to `main` deploys the site through GitHub Actions. CI builds once and uploads the `dist` artifact of each app. The deploy job publishes them with `cf` to the Workers `portfolio` and `blogs`. Each app sets its Worker in `cloudflare.config.ts`.
 - When a change touches only docs or editor settings, CI runs only the format check and does not deploy. The path list is in the `changes` job in `.github/workflows/ci.yml`.
 - Markdown under `apps/` counts as code, because Vite publishes the `public` folder.
 - Do not run `bun run deploy` unless the owner asks. It publishes to the live site.

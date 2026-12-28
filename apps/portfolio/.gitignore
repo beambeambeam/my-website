@@ -25,7 +25,7 @@
 # Deployment
 .vercel
 .netlify
-.wrangler
+.cloudflare
 .alchemy
 
 # Environment & local files
@@ -54,7 +54,7 @@ next-env.d.ts
 # Other
 dev-dist
 
-.wrangler
+.cloudflare
 .dev.vars*
 
 .open-next

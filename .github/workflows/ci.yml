@@ -148,13 +148,13 @@ jobs:
           name: blogs-dist
           path: apps/blogs/dist/client
       - name: Deploy the portfolio
-        run: bun x wrangler deploy
+        run: bun x cf deploy dist
         working-directory: apps/portfolio
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy the blogs
-        run: bun x wrangler deploy
+        run: bun x cf deploy dist/client
         working-directory: apps/blogs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
