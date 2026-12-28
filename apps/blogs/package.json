@@ -7,7 +7,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "serve": "vp preview",
-    "deploy": "vp build && wrangler deploy",
+    "deploy": "vp build && cf deploy dist/client",
     "check-types": "vp build && tsc --noEmit"
   },
   "dependencies": {
@@ -30,10 +30,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.4.0",
     "rehype-slug": "^6.0.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
-    "wrangler": "^4.176.0"
+    "vite": "catalog:"
   }
 }
