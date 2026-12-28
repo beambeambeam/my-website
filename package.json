@@ -30,6 +30,7 @@
     "format:check": "vp fmt --check",
     "staged": "vp staged",
     "prepare": "vp config",
+    "dev:blogs": "vp run --filter blogs dev",
     "dev:portfolio": "vp run --filter portfolio dev",
     "env:generate": "varlock codegen --path ./apps/portfolio/",
     "skills:install": "bunx skills experimental_install -y -a claude-code",

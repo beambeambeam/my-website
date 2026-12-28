@@ -5,11 +5,7 @@ import ultraciteOxlintReact from "ultracite/oxlint/react";
 import ultraciteOxlintTanstack from "ultracite/oxlint/tanstack";
 import { defineConfig } from "vite-plus";
 
-const generatedFiles = [
-  "apps/portfolio/dist/**",
-  "apps/portfolio/.tanstack/**",
-  "apps/portfolio/src/routeTree.gen.ts",
-];
+const generatedFiles = ["apps/*/dist/**", "apps/*/.tanstack/**", "apps/*/src/routeTree.gen.ts"];
 
 // The skills CLI installs these files, so they keep the upstream format.
 const vendoredSkills = [".agents/skills/**", ".claude/skills/**"];

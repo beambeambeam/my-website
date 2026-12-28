@@ -1,10 +1,9 @@
 import { DIA_COLORS } from "@my-website/ui/lib/dia-colors";
+import { getElementSource, sweep } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { useInView, usePresence, useReducedMotion } from "motion/react";
 import type { UseInViewOptions } from "motion/react";
 import { useEffect, useRef } from "react";
-
-import { getElementSource, sweep } from "@/lib/pixel-sweep";
 
 /** Duration of the pixel sweep out, in seconds. */
 const EXIT_DURATION = 0.6;

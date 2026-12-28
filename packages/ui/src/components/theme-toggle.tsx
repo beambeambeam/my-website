@@ -1,9 +1,8 @@
+import { PixelatedSwap } from "@my-website/ui/components/pixelated-swap";
+import { getElementSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence } from "motion/react";
 import { useTheme } from "next-themes";
-
-import { PixelatedSwap } from "@/components/pixelated/swap";
-import { getElementSource } from "@/lib/pixel-sweep";
 
 /** Side of the glyph box in SVG units. */
 const SIZE = 24;

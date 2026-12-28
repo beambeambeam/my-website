@@ -1,9 +1,8 @@
+import { PixelatedSwap } from "@my-website/ui/components/pixelated-swap";
+import { getElementSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
-
-import { PixelatedSwap } from "@/components/pixelated/swap";
-import { getElementSource } from "@/lib/pixel-sweep";
 
 interface Link {
   label: string;

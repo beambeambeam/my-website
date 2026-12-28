@@ -1,10 +1,9 @@
+import { PixelatedSwap } from "@my-website/ui/components/pixelated-swap";
+import { useThemeSwitch } from "@my-website/ui/components/theme-toggle";
+import { getImageSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence } from "motion/react";
 import { useMemo } from "react";
-
-import { PixelatedSwap } from "@/components/pixelated/swap";
-import { useThemeSwitch } from "@/components/theme-toggle";
-import { getImageSource } from "@/lib/pixel-sweep";
 
 /** Pixels per side of the painted image. */
 const GRID = 64;

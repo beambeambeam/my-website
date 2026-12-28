@@ -1,3 +1,4 @@
+import { getImageSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { animate, useMotionValueEvent, useReducedMotion } from "motion/react";
 import type { AnimationPlaybackControls, MotionValue } from "motion/react";
@@ -6,7 +7,6 @@ import type { KeyboardEvent, PointerEvent } from "react";
 
 import { createStickerArt, renderSticker, STICKER_CELLS } from "@/features/stickers/foil";
 import type { StickerArt, StickerPose } from "@/features/stickers/foil";
-import { getImageSource } from "@/lib/pixel-sweep";
 
 /** Side of one sticker pixel in px. Small enough to keep the logos readable. */
 const PIXEL = 2;

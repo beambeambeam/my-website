@@ -1,0 +1,143 @@
+import { DescentDemo } from "./descent-demo";
+import { NeighborsDemo } from "./neighbors-demo";
+import { SpringDemo } from "./spring-demo";
+import { StreetDemo } from "./street-demo";
+
+Short story. I have seen a lot of interactive blogs, and a lot of them are very cool. So why not add one to this site?
+
+<Scene>
+
+Touch the words. Make the box <Trigger to="stiff">snap</Trigger>, <Trigger to="loose">swing</Trigger>, <Trigger to="damped">creep</Trigger>, or <Trigger to="heavy">drag its weight</Trigger>.
+
+<SpringDemo />
+
+</Scene>
+
+## Here’s how I do it
+
+I am lazy, so the rule is simple so -> writing a post must feel like writing Markdown. Everything like Styling Animation Setup should be the same and resuable.
+
+### 1. Write in MDX
+
+MDX is Markdown that can also hold React components. This is the whole box demo in my post file:
+
+```mdx
+<Scene>
+
+Make the box <Trigger to="stiff">snap</Trigger>.
+
+<SpringDemo />
+
+</Scene>
+```
+
+One plugin turns that file into a React component when the site builds:
+
+```ts
+import mdx from "@mdx-js/rollup";
+
+export default defineConfig({
+  plugins: [{ enforce: "pre", ...mdx() }, react()],
+});
+```
+
+### 2. Let the words talk to the demo
+
+The text and the box never meet. They share a `Scene`, which remembers the last word you touched. It also counts, so the same word can play twice.
+
+```tsx
+const Scene = ({ children }) => {
+  const [cue, setCue] = useState({ name: null, count: 0 });
+
+  const play = (name) => {
+    setCue(({ count }) => ({ name, count: count + 1 }));
+  };
+
+  return <SceneContext value={{ cue, play }}>{children}</SceneContext>;
+};
+```
+
+### 3. Turn a phrase into a button
+
+A `Trigger` looks like text, but it is a real button. That gives me touch and keyboard support for almost nothing.
+
+```tsx
+const Trigger = ({ to, children }) => {
+  const { play } = useScene();
+
+  return (
+    <button onPointerEnter={() => play(to)} onClick={() => play(to)}>
+      {children}
+    </button>
+  );
+};
+```
+
+### 4. Make the demo listen
+
+The demo reads the cue and picks a spring. Interrupt the box halfway and it keeps its speed, because a spring starts from where the last one left off.
+
+```tsx
+const { cue } = useScene();
+const spring = SPRINGS.get(cue.name) ?? BASE;
+const target = cue.count % 2 === 0 ? 0 : 100;
+
+useEffect(() => {
+  animate(progress, target, { type: "spring", ...spring });
+}, [progress, spring, target]);
+```
+
+### 5. Style it once
+
+One file maps each piece of Markdown to a component with the right size and spacing. After that, a heading is two `#` signs and I never think about type again.
+
+```tsx
+const proseComponents = {
+  h2: (props) => <h2 className="mt-12 mb-3 text-title" {...props} />,
+  p: (props) => <p className="my-6 text-pretty" {...props} />,
+};
+```
+
+### 6. Ship plain HTML
+
+The build writes every post to an HTML file. You can read this before any JavaScript runs. Then React wakes up, and the words start to work.
+
+## Here are some cool demos I made
+
+### Ask the neighbors
+
+<Scene initial={{ k: 7 }}>
+
+What color should a new point be? **k-nearest neighbors** asks the closest points and takes a vote. Here <Scrub name="k" label="Neighbors that vote" min={1} max={40} /> of them get a say. Drag that number.
+
+Ask <Trigger to="one" set={{ k: 1 }}>only one</Trigger> and every odd point rules its own little island. Ask <Trigger to="many" set={{ k: 25 }}>twenty-five</Trigger> and the islands sink.
+
+<NeighborsDemo />
+
+</Scene>
+
+### Build the widest street
+
+<Scene>
+
+A **support vector machine** builds a street between two groups, as wide as it can. A <Trigger to="straight">straight</Trigger> street cannot split these two moons. So let it <Trigger to="bend">bend</Trigger>.
+
+Now grab a point and drag it across. The street is built again on every move, but only the points with a ring matter. Drag one without a ring, far from the street, and nothing happens.
+
+<StreetDemo />
+
+</Scene>
+
+### Roll downhill
+
+<Scene initial={{ momentum: 0 }}>
+
+Training a model is a walk downhill in the dark. You feel the slope under your feet, and take a step. That is **gradient descent**, and the lowest point is the best model.
+
+Marbles that <Trigger to="forget" set={{ momentum: 0 }}>forget their speed</Trigger> stop in the first dip they find. Let them <Trigger to="keep" set={{ momentum: 95 }}>keep most of it</Trigger>, and some roll through a small dip and find a deeper one. Each marble now keeps <Scrub name="momentum" label="Speed that a marble keeps" min={0} max={97} unit="%" /> of its speed at every step.
+
+<DescentDemo />
+
+With this now I a cool blog site!
+
+</Scene>

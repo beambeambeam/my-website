@@ -1,8 +1,7 @@
+import { getElementSource, sweep } from "@my-website/ui/lib/pixel-sweep";
 import { useInView, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
-
-import { getElementSource, sweep } from "@/lib/pixel-sweep";
 
 /** Base pixel block size in px. */
 const UNIT = 20;

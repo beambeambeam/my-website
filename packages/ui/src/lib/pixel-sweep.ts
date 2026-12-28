@@ -196,7 +196,7 @@ export const getElementSource = async (
       const font = getFont(style);
 
       for (let index = 0; index < text.length; index += 1) {
-        const char = transformText(text[index], style.textTransform);
+        const char = transformText(text.charAt(index), style.textTransform);
         range.setStart(node, index);
         range.setEnd(node, index + 1);
         const rect = range.getBoundingClientRect();
@@ -317,7 +317,7 @@ const measure = (
     const cells: Cell[] = [];
 
     for (let cell = 0; cell < columns * rows; cell += 1) {
-      if (data[cell * 4 + 3] >= ALPHA_THRESHOLD) {
+      if ((data[cell * 4 + 3] ?? 0) >= ALPHA_THRESHOLD) {
         const x = (cell % columns) * size;
         const y = Math.floor(cell / columns) * size;
         const jitter = Math.random() * CELL_JITTER * stepWidth;

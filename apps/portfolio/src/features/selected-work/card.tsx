@@ -90,6 +90,9 @@ const DeckCard = ({ work, index, position, onSelect, onOpen }: DeckCardProps) =>
         <img
           src={work.coverSrc}
           alt=""
+          // Every cover is 1440 × 900. This reserves its space before it loads.
+          width={1440}
+          height={900}
           draggable={false}
           className={cn("absolute max-w-none shadow-2xl ring-1 ring-black/10", work.coverClassName)}
         />

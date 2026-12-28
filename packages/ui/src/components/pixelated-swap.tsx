@@ -1,10 +1,9 @@
+import { sweep } from "@my-website/ui/lib/pixel-sweep";
+import type { SweepDirection, SweepSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { usePresence, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
-
-import { sweep } from "@/lib/pixel-sweep";
-import type { SweepDirection, SweepSource } from "@/lib/pixel-sweep";
 
 interface PixelatedSwapProps {
   children: ReactNode;
