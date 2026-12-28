@@ -1,11 +1,8 @@
-import { Footer } from "@my-website/ui/components/footer";
+import { NotFound } from "@my-website/ui/components/not-found";
 import geistUrl from "@my-website/ui/fonts/Geist-Variable.woff2?url";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
-
-import { Header } from "@/components/header";
-import { NotFound } from "@/components/not-found";
 
 import "@/index.css";
 
@@ -17,14 +14,7 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
     </head>
     <body>
       <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
-        {/* The same page frame as the portfolio: side lines that run the full height. */}
-        <div className="mx-auto flex min-h-dvh w-full max-w-340 flex-col border-x">
-          <Header />
-          <main className="relative flex-1 px-gutter pt-16 pb-rest">
-            <div className="mx-auto max-w-184">{children}</div>
-          </main>
-          <Footer name="Beam" className="border-t" />
-        </div>
+        {children}
       </ThemeProvider>
       <Scripts />
     </body>

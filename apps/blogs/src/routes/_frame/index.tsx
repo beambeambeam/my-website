@@ -39,7 +39,7 @@ const BlogComponent = () => (
   </>
 );
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_frame/")({
   head: () =>
     seo({
       title: "Blog",
