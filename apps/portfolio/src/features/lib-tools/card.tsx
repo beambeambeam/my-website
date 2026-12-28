@@ -1,7 +1,7 @@
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PixelatedTextSwap } from "@/components/pixelated/text-swap";
 import { toolCategories } from "@/features/lib-tools/data";
@@ -43,7 +43,8 @@ const stickers: StickerDesign[] = [
   },
 ];
 
-interface HoveredTool {
+/** The tool under the pointer, or the one with focus after a tap or a Tab. */
+interface ActiveTool {
   category: string;
   tool: Tool;
 }
@@ -54,8 +55,27 @@ const toolNames = [
 ];
 
 export const LibsToolsCard = () => {
-  const [hovered, setHovered] = useState<HoveredTool | null>(null);
+  const [active, setActive] = useState<ActiveTool | null>(null);
   const reduceMotion = useReducedMotion() === true;
+
+  const hasActive = active !== null;
+
+  // Safari on iOS can keep the focus on a button after a tap elsewhere, so the blur never comes.
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Element && event.target.closest("[data-tool]") !== null)) {
+        setActive(null);
+      }
+    };
+
+    if (hasActive) {
+      document.addEventListener("pointerdown", onPointerDown);
+    }
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [hasActive]);
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -76,15 +96,15 @@ export const LibsToolsCard = () => {
                 >
                   {toolNames.map((name) => (
                     <span key={name} className="invisible col-start-1 row-start-1">
-                      {name.replaceAll(" ", "-")}
+                      {name}
                     </span>
                   ))}
                   <div className="col-start-1 row-start-1">
                     <AnimatePresence mode="wait">
                       <PixelatedTextSwap
-                        key={hovered?.tool.name ?? "default"}
-                        text={(hovered?.tool.name ?? "these tools").replaceAll(" ", "-")}
-                        color={hovered?.tool.color}
+                        key={active?.tool.name ?? "default"}
+                        text={active?.tool.name ?? "these tools"}
+                        color={active?.tool.color}
                       />
                     </AnimatePresence>
                   </div>
@@ -99,10 +119,19 @@ export const LibsToolsCard = () => {
                 <h3
                   className={cn(
                     "text-label transition-opacity duration-200",
-                    hovered !== null && hovered.category !== category.label && "opacity-30",
+                    active !== null && active.category !== category.label && "opacity-30",
                   )}
                 >
                   {category.label}
+                  {/* On phones the title above can be off screen, so the name also shows here. */}
+                  {active?.category === category.label && (
+                    <span
+                      aria-hidden="true"
+                      className="ml-2 text-caption text-muted-foreground md:hidden"
+                    >
+                      {active.tool.name}
+                    </span>
+                  )}
                 </h3>
                 <ul className="flex flex-wrap gap-3">
                   {category.tools.map((tool) => (
@@ -110,19 +139,35 @@ export const LibsToolsCard = () => {
                       key={tool.name}
                       className={cn(
                         "size-8 transition-opacity duration-200",
-                        hovered !== null && hovered.tool.name !== tool.name && "opacity-30",
+                        active !== null && active.tool.name !== tool.name && "opacity-30",
                       )}
                       whileHover={reduceMotion ? undefined : { scale: 1.1 }}
                       transition={{ duration: 0.15 }}
                       onHoverStart={() => {
-                        setHovered({ category: category.label, tool });
+                        setActive({ category: category.label, tool });
                       }}
                       onHoverEnd={() => {
-                        setHovered(null);
+                        setActive(null);
                       }}
                     >
-                      <span className="sr-only">{tool.name}</span>
-                      <PixelatedLogo tool={tool} active={hovered?.tool.name === tool.name} />
+                      <button
+                        type="button"
+                        data-tool
+                        aria-label={tool.name}
+                        className="block size-full cursor-default focus-ring"
+                        onClick={(event) => {
+                          // Safari does not focus a button on a click or a tap.
+                          event.currentTarget.focus();
+                        }}
+                        onFocus={() => {
+                          setActive({ category: category.label, tool });
+                        }}
+                        onBlur={() => {
+                          setActive(null);
+                        }}
+                      >
+                        <PixelatedLogo tool={tool} active={active?.tool.name === tool.name} />
+                      </button>
                     </m.li>
                   ))}
                 </ul>
