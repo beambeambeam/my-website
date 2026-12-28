@@ -7,7 +7,8 @@ export const posts = [
     slug: "interactive-blogs",
     title: "How I make interactive blogs",
     /** Shows in search results and link previews. */
-    description: "Plain Markdown, with words that move the demo below them.",
+    description:
+      "I kept seeing cool interactive blogs, so I made one. How it works, and three machine learning demos to play with.",
     /** ISO date, such as `2026-12-28`. */
     date: "2026-12-28",
     Content: lazyRouteComponent(async () => await import("./interactive-blogs/post.mdx")),

@@ -9,6 +9,7 @@ import {
 import * as m from "motion/react-m";
 import { useEffect } from "react";
 
+import { DemoFrame } from "@/components/demo-frame";
 import { useScene } from "@/components/scene";
 
 const BASE = { stiffness: 200, damping: 20, mass: 1 };
@@ -42,7 +43,15 @@ export const SpringDemo = () => {
   }, [progress, reduceMotion, spring, target]);
 
   return (
-    <figure className="my-8 border">
+    <DemoFrame
+      caption={
+        <output className="flex flex-wrap gap-x-6 gap-y-1">
+          <span>stiffness {spring.stiffness}</span>
+          <span>damping {spring.damping}</span>
+          <span>mass {spring.mass}</span>
+        </output>
+      }
+    >
       <div aria-hidden="true" className="relative h-40 overflow-hidden">
         <div className="absolute inset-y-0 left-1/4 border-l border-dashed" />
         <div className="absolute inset-y-0 right-1/4 border-l border-dashed" />
@@ -52,13 +61,6 @@ export const SpringDemo = () => {
           </m.div>
         </LazyMotion>
       </div>
-      <figcaption className="border-t px-gutter py-3 text-caption text-muted-foreground tabular-nums">
-        <output className="flex flex-wrap gap-x-6 gap-y-1">
-          <span>stiffness {spring.stiffness}</span>
-          <span>damping {spring.damping}</span>
-          <span>mass {spring.mass}</span>
-        </output>
-      </figcaption>
-    </figure>
+    </DemoFrame>
   );
 };
