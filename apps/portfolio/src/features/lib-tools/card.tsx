@@ -54,6 +54,13 @@ const toolNames = [
   ...toolCategories.flatMap((category) => category.tools.map((tool) => tool.name)),
 ];
 
+/**
+ * Keeps the hue of a brand color, but limits its lightness so the name is readable. Dark mode lifts
+ * dark colors, such as the purple of C#. Light mode darkens pale ones, such as the cyan of React.
+ */
+const getNameColor = ({ color }: Tool) =>
+  `oklch(from ${color} clamp(var(--min-lightness), l, var(--max-lightness)) c h)`;
+
 export const LibsToolsCard = () => {
   const [active, setActive] = useState<ActiveTool | null>(null);
   const reduceMotion = useReducedMotion() === true;
@@ -99,12 +106,12 @@ export const LibsToolsCard = () => {
                       {name}
                     </span>
                   ))}
-                  <div className="col-start-1 row-start-1">
+                  <div className="col-start-1 row-start-1 [--max-lightness:0.52] [--min-lightness:0] dark:[--max-lightness:1] dark:[--min-lightness:0.66]">
                     <AnimatePresence mode="wait">
                       <PixelatedTextSwap
                         key={active?.tool.name ?? "default"}
                         text={active?.tool.name ?? "these tools"}
-                        color={active?.tool.color}
+                        color={active === null ? undefined : getNameColor(active.tool)}
                       />
                     </AnimatePresence>
                   </div>
