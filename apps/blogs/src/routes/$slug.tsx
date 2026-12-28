@@ -20,7 +20,7 @@ const PostComponent = () => {
 
   return (
     <>
-      <article ref={articleRef} className="max-w-184 text-prose">
+      <article ref={articleRef} className="text-prose">
         <div className="flex flex-wrap justify-between gap-x-6 text-body text-muted-foreground">
           <PostDate date={date} />
           <span>

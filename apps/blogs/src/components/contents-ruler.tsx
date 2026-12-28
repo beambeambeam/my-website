@@ -20,7 +20,7 @@ const ROW = 24;
 const MARKS_PER_ROW = 3;
 
 /** Length of a mark at the top of the wave, in px. */
-const REACH = 72;
+const REACH = 40;
 
 /** Length of a mark at rest, in px. */
 const REST = { minor: 8, h3: 16, h2: 28 };
@@ -29,7 +29,7 @@ const REST = { minor: 8, h3: 16, h2: 28 };
 const WAVE = 30;
 
 /** Space between a mark and the name of its heading, in px. */
-const NAME_GAP = 12;
+const NAME_GAP = 8;
 
 /** Quick, with no overshoot, so the wave stays under the pointer. */
 const FOLLOW = { visualDuration: 0.12, bounce: 0 };

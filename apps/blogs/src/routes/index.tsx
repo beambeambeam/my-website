@@ -11,7 +11,7 @@ const BlogComponent = () => (
   <>
     <h1 className="mb-8 text-display">Beam’s Blog</h1>
     {/* The margin cancels the padding of the first row. */}
-    <div className="group/list -mt-2.5 flex max-w-184 flex-col gap-6">
+    <div className="group/list -mt-2.5 flex flex-col gap-6">
       {months.map(([month, monthPosts]) => (
         <section key={month} className="flex justify-between gap-6">
           <h2 className="shrink-0 py-2.5">
