@@ -1,8 +1,8 @@
+import { Footer } from "@my-website/ui/components/footer";
 import { cn } from "@my-website/ui/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 
-import { Footer } from "@/components/footer";
 import { GradualBlur } from "@/components/gradual-blur";
 import { Block } from "@/components/grid/block";
 import { Grid } from "@/components/grid/grid";
