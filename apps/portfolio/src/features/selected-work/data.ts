@@ -10,6 +10,7 @@ const tools = {
   react: { name: "React", stickerSrc: "/statics/tools/color/react.svg" },
   tailwind: { name: "Tailwind CSS", stickerSrc: "/statics/tools/color/tailwindcss.svg" },
   typescript: { name: "TypeScript", stickerSrc: "/statics/tools/color/typescript.svg" },
+  zod: { name: "Zod", stickerSrc: "/statics/tools/color/zod.svg" },
 };
 
 export interface Work {
@@ -54,6 +55,31 @@ export const works: Work[] = [
       "/statics/works/bmhk-2026-web-2.webp",
       "/statics/works/bmhk-2026-staff-1.webp",
       "/statics/works/bmhk-2026-staff-2.webp",
+    ],
+  },
+  {
+    name: "Tarang Rian",
+    description: "Course planner for general electives at KMUTT.",
+    details: [
+      "Tarang Rian means class schedule in Thai. It helps KMUTT students plan their general electives before registration opens.",
+      "Students search courses by day, time, and term, then place classes on a weekly timetable. They can also add their own classes, and import or export the whole plan.",
+      "I started the project and wrote most of it, with four other contributors. It is a React app with TanStack Router, in Thai and English, and the code is public on GitHub.",
+    ],
+    tools: [tools.typescript, tools.react, tools.tailwind, tools.zod, tools.cloudflare],
+    coverSrc: "/statics/works/tarang-rian-web-1.webp",
+    coverClassName: "bottom-[15%] left-[11%] w-full",
+    backdrop: {
+      base: "#5b8def",
+      glows: [
+        { color: "#3546b8", x: 0, y: 0, radius: 0.55 },
+        { color: "#e2f3ff", x: 0, y: 1, radius: 0.62 },
+        { color: "#8fd0f5", x: 1, y: 1, radius: 0.5 },
+      ],
+    },
+    imageSrcs: [
+      "/statics/works/tarang-rian-web-2.webp",
+      "/statics/works/tarang-rian-web-3.webp",
+      "/statics/works/tarang-rian-web-4.webp",
     ],
   },
   {
