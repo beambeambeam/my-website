@@ -16,7 +16,7 @@
 
 # Text
 
-- `packages/ui/src/styles/globals.css` defines the text roles: `text-display`, `text-title`, `text-heading`, `text-body`, `text-label`, `text-eyebrow`, and `text-caption`. In `apps/portfolio`, use a role for all text. Do not use `text-sm`, `text-[13px]`, `leading-*`, or `tracking-*`.
+- `packages/ui/src/styles/globals.css` defines the text roles: `text-display`, `text-title`, `text-heading`, `text-lead`, `text-body`, `text-label`, `text-eyebrow`, and `text-caption`. In `apps/portfolio`, use a role for all text. Do not use `text-sm`, `text-[13px]`, `leading-*`, or `tracking-*`.
 - `text-body` is the default, so do not repeat it. For emphasis in body text, add `font-medium`.
 - When you add a role, also register it in `packages/ui/src/lib/utils.ts`. Without this, `cn` drops the class.
 

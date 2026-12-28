@@ -73,7 +73,7 @@ export const WorkDialog = ({ work, open, onOpenChange }: WorkDialogProps) => {
                 </div>
                 <DialogDescription
                   render={<div />}
-                  className="flex max-w-prose flex-col gap-3 text-heading font-normal"
+                  className="flex max-w-prose flex-col gap-3 text-lead"
                 >
                   {work.details.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
