@@ -1,9 +1,11 @@
+import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence, LazyMotion, domAnimation, useTransform, wrap } from "motion/react";
 import type { MotionValue } from "motion/react";
 import * as m from "motion/react-m";
 import { lazy, Suspense, useRef, useState } from "react";
 
 import { GradualBlur } from "@/components/gradual-blur";
+import { PixelatedGradient } from "@/components/pixelated/gradient";
 import { PixelatedTextSwap } from "@/components/pixelated/text-swap";
 import { works } from "@/features/selected-work/data";
 import type { Work } from "@/features/selected-work/data";
@@ -33,6 +35,9 @@ const EDGE_FADE = "linear-gradient(transparent, #000 10rem, #000 calc(100% - 7re
 
 /** Every layer blurs again on each frame while the deck moves, so this uses half the default. */
 const BLUR_LAYERS = 4;
+
+/** Size of the pixel blocks behind a cover, in px. */
+const BACKDROP_CELL = 7;
 
 interface DeckCardProps {
   work: Work;
@@ -80,13 +85,15 @@ const DeckCard = ({ work, index, position, onSelect, onOpen }: DeckCardProps) =>
       }}
     >
       {/* On its own layer, so dimming never repaints the cover. */}
-      <m.img
-        src={work.coverSrc}
-        alt=""
-        draggable={false}
-        style={{ opacity: coverOpacity }}
-        className="size-full object-cover will-change-[opacity]"
-      />
+      <m.div style={{ opacity: coverOpacity }} className="size-full will-change-[opacity]">
+        <PixelatedGradient {...work.backdrop} cell={BACKDROP_CELL} />
+        <img
+          src={work.coverSrc}
+          alt=""
+          draggable={false}
+          className={cn("absolute max-w-none shadow-2xl ring-1 ring-black/10", work.coverClassName)}
+        />
+      </m.div>
     </m.button>
   );
 };

@@ -1,3 +1,5 @@
+import type { GradientGlow } from "@/components/pixelated/gradient";
+
 /** Tools with a full-color logo, which a sticker needs. */
 const tools = {
   cloudflare: { name: "Cloudflare", stickerSrc: "/statics/tools/color/cloudflare.svg" },
@@ -19,6 +21,10 @@ export interface Work {
   tools: { name: string; stickerSrc: string }[];
   /** Cover image, 16:10. */
   coverSrc: string;
+  /** Classes that place the cover over its backdrop. It may run off the edges of the card. */
+  coverClassName: string;
+  /** Pixelated gradient behind the cover in the deck. */
+  backdrop: { base: string; glows: GradientGlow[] };
   /** More images for the dialog, 16:10. At least three, so the column has no gaps at its ends. */
   imageSrcs: string[];
 }
@@ -35,6 +41,15 @@ export const works: Work[] = [
     ],
     tools: [tools.typescript, tools.react, tools.tailwind, tools.postgresql, tools.docker],
     coverSrc: "/statics/works/bmhk-2026-web-1.webp",
+    coverClassName: "top-[16%] left-[14%] w-full",
+    backdrop: {
+      base: "#de5a34",
+      glows: [
+        { color: "#ffd07a", x: 0, y: 0, radius: 0.62 },
+        { color: "#b52f2c", x: 1, y: 0, radius: 0.55 },
+        { color: "#f59a4a", x: 0, y: 1, radius: 0.5 },
+      ],
+    },
     imageSrcs: [
       "/statics/works/bmhk-2026-web-2.webp",
       "/statics/works/bmhk-2026-staff-1.webp",
@@ -58,6 +73,15 @@ export const works: Work[] = [
       tools.docker,
     ],
     coverSrc: "/statics/works/bmhk-2025-web-1.webp",
+    coverClassName: "top-[20%] right-[12%] w-full",
+    backdrop: {
+      base: "#9a5cb4",
+      glows: [
+        { color: "#ffbd8a", x: 1, y: 0, radius: 0.62 },
+        { color: "#43368f", x: 0, y: 0, radius: 0.55 },
+        { color: "#ea7d9f", x: 1, y: 1, radius: 0.5 },
+      ],
+    },
     imageSrcs: [
       "/statics/works/bmhk-2025-web-2.webp",
       "/statics/works/bmhk-2025-staff-1.webp",
@@ -81,6 +105,15 @@ export const works: Work[] = [
       tools.docker,
     ],
     coverSrc: "/statics/works/comcamp36-web-1.webp",
+    coverClassName: "top-[22%] left-[10%] w-4/5",
+    backdrop: {
+      base: "#2f8f8c",
+      glows: [
+        { color: "#ffd95e", x: 0, y: 0, radius: 0.62 },
+        { color: "#0f5459", x: 1, y: 0, radius: 0.55 },
+        { color: "#9fd17c", x: 0, y: 1, radius: 0.5 },
+      ],
+    },
     imageSrcs: [
       "/statics/works/comcamp36-web-2.webp",
       "/statics/works/comcamp36-staff-1.webp",
