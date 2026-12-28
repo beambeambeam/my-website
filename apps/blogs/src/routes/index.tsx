@@ -6,8 +6,8 @@ import { posts } from "@/posts";
 
 const BlogComponent = () => (
   <>
-    <h1 className="sr-only">Blog</h1>
-    {/* The margin puts the first date where a post has its date. */}
+    <h1 className="mb-8 text-display">Beam’s Blog</h1>
+    {/* The margin cancels the padding of the first row. */}
     <ul className="group/list -mt-2.5">
       {posts.map(({ slug, title, date }) => (
         <li
