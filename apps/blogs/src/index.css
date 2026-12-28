@@ -1,5 +1,25 @@
 @import "@my-website/ui/globals.css";
 
+/* Arial at the size of Geist, so lines keep their breaks when Geist arrives. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  size-adjust: 104.76%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+
+:root,
+.dark {
+  --font-sans: "Geist", "Geist Fallback", sans-serif;
+}
+
+/* A short page has no scrollbar. Its space stays, so the frame does not move between pages. */
+html {
+  scrollbar-gutter: stable;
+}
+
 @theme {
   /* The shared `font-mono` is Geist Sans, so code uses the monospace font of the system. */
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;

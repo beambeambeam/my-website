@@ -1,3 +1,4 @@
+import geistUrl from "@my-website/ui/fonts/Geist-Variable.woff2?url";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -37,6 +38,7 @@ export const Route = createRootRoute({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "preload", as: "font", type: "font/woff2", href: geistUrl, crossOrigin: "anonymous" },
       {
         rel: "icon",
         type: "image/svg+xml",

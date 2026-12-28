@@ -7,7 +7,8 @@ import { posts } from "@/posts";
 const BlogComponent = () => (
   <>
     <h1 className="sr-only">Blog</h1>
-    <ul className="group/list">
+    {/* The margin puts the first date where a post has its date. */}
+    <ul className="group/list -mt-2.5">
       {posts.map(({ slug, title, date }) => (
         <li
           key={slug}

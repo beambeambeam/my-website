@@ -16,8 +16,8 @@ const PostComponent = () => {
   const { title, date, Content } = post;
 
   return (
-    <article className="max-w-[65ch] text-prose">
-      <PostDate date={date} />
+    <article className="max-w-184 text-prose">
+      <PostDate date={date} className="block" />
       <h1 className="mt-1 mb-8 text-display">{title}</h1>
       <Content components={proseComponents} />
     </article>
