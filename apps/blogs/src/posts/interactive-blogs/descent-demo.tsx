@@ -107,7 +107,7 @@ const createGround = ({ width, height }: CanvasView, color: string) => {
     }
   }
 
-  return { canvas, width, height };
+  return { canvas, width, height, color };
 };
 
 /** Marbles roll down a landscape, the way a model walks down its error. */
@@ -124,7 +124,11 @@ export const DescentDemo = () => {
     const { color } = getComputedStyle(context.canvas);
     const marbles = marblesRef.current;
 
-    if (groundRef.current?.width !== width || groundRef.current.height !== height) {
+    if (
+      groundRef.current?.width !== width ||
+      groundRef.current.height !== height ||
+      groundRef.current.color !== color
+    ) {
       groundRef.current = createGround(view, color);
     }
 

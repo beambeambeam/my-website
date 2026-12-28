@@ -38,7 +38,7 @@ const openView = (canvas: HTMLCanvasElement, elapsed: number): CanvasView | null
 
 /**
  * Calls `draw` once for each `requestDraw`, and again on every frame while it returns `true`. A
- * demo at rest costs nothing. It also draws at the start and after a resize.
+ * demo at rest costs nothing. It also draws at the start, after a resize, and in a new theme.
  */
 export const useCanvas = (draw: (view: CanvasView) => boolean) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -70,8 +70,12 @@ export const useCanvas = (draw: (view: CanvasView) => boolean) => {
       observer.observe(canvasRef.current);
     }
 
+    const themeObserver = new MutationObserver(requestDraw);
+    themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
+
     return () => {
       observer.disconnect();
+      themeObserver.disconnect();
 
       if (frameRef.current !== null) {
         cancelAnimationFrame(frameRef.current);

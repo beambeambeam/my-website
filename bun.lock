@@ -30,6 +30,7 @@
         "@tanstack/react-router": "^1.172.1",
         "@tanstack/react-start": "^1.170.3",
         "motion": "^15.0.3",
+        "next-themes": "catalog:",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
       },

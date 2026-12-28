@@ -15,7 +15,14 @@ export default defineConfig({
   plugins: [
     // Shiki colors the code at build time, so it adds no JavaScript to the page.
     // MDX must compile to JavaScript before the React plugin sees it.
-    { enforce: "pre", ...mdx({ rehypePlugins: [[rehypeShiki, { theme: "vesper" }]] }) },
+    {
+      enforce: "pre",
+      ...mdx({
+        rehypePlugins: [
+          [rehypeShiki, { themes: { light: "github-light", dark: "vesper" }, defaultColor: false }],
+        ],
+      }),
+    },
     tailwindcss(),
     tanstackStart({
       // The build follows the links from `/`, so it finds every post in the list.

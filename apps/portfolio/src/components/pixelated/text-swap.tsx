@@ -1,5 +1,5 @@
-import { PixelatedSwap } from "@/components/pixelated/swap";
-import { getTextSource } from "@/lib/pixel-sweep";
+import { PixelatedSwap } from "@my-website/ui/components/pixelated-swap";
+import { getTextSource } from "@my-website/ui/lib/pixel-sweep";
 
 const getSource = async (element: HTMLElement) =>
   await getTextSource(element, element.textContent ?? "");

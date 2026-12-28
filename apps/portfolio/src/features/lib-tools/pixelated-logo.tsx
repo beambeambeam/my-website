@@ -1,9 +1,9 @@
+import { createPixelSweep, getImageSource } from "@my-website/ui/lib/pixel-sweep";
+import type { PixelSweep } from "@my-website/ui/lib/pixel-sweep";
 import { animate, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 
 import type { Tool } from "@/features/lib-tools/data";
-import { createPixelSweep, getImageSource } from "@/lib/pixel-sweep";
-import type { PixelSweep } from "@/lib/pixel-sweep";
 
 /** Width of each pixel step zone, as a multiple of the logo size. */
 const STEP_SIZE = 0.25;

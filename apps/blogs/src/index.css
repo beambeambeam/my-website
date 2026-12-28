@@ -24,3 +24,12 @@ html {
   /* The shared `font-mono` is Geist Sans, so code uses the monospace font of the system. */
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
+
+/* Shiki writes both colors of each token at build time. */
+pre span {
+  color: var(--shiki-light);
+}
+
+.dark pre span {
+  color: var(--shiki-dark);
+}
