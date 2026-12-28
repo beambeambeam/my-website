@@ -62,7 +62,7 @@ const GalleryImage = ({ src, label, index, count, position, onSelect }: GalleryI
         alt=""
         draggable={false}
         style={{ opacity: imageOpacity }}
-        className="size-full object-cover will-change-[opacity] [image-rendering:pixelated]"
+        className="size-full object-cover will-change-[opacity]"
       />
     </m.button>
   );

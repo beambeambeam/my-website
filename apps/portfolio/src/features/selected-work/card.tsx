@@ -17,6 +17,11 @@ const WorkDialog = lazy(async () => {
   return { default: Dialog };
 });
 
+/** Every work twice, so the endless deck has enough cards to reach past both ends. */
+const cards = ["first", "second"].flatMap((copy) =>
+  works.map((work) => ({ key: `${copy} ${work.name}`, work })),
+);
+
 /** Distance between two works, as a multiple of the card height. */
 const SPACING = 1.12;
 
@@ -40,7 +45,7 @@ interface DeckCardProps {
 
 const DeckCard = ({ work, index, position, onSelect, onOpen }: DeckCardProps) => {
   const offset = useTransform(position, (value) =>
-    wrap(-works.length / 2, works.length / 2, index - value),
+    wrap(-cards.length / 2, cards.length / 2, index - value),
   );
 
   const focus = useTransform(offset, (value) => Math.max(0, 1 - Math.abs(value)));
@@ -53,11 +58,13 @@ const DeckCard = ({ work, index, position, onSelect, onOpen }: DeckCardProps) =>
   const coverOpacity = useTransform(focus, [0, 1], [0.4, 1]);
 
   // Clear by the time the card jumps from one end of the deck to the other.
-  const opacity = useTransform(offset, (value) => Math.min(1, works.length / 2 - Math.abs(value)));
+  const opacity = useTransform(offset, (value) => Math.min(1, cards.length / 2 - Math.abs(value)));
 
   return (
     <m.button
       type="button"
+      // The second copy of a work would only repeat it for the keyboard.
+      tabIndex={index < works.length ? 0 : -1}
       aria-label={`${work.name}: ${work.description}`}
       style={{ transform, opacity }}
       className="absolute inset-0 cursor-zoom-in overflow-hidden border bg-background shadow-2xl will-change-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -78,7 +85,7 @@ const DeckCard = ({ work, index, position, onSelect, onOpen }: DeckCardProps) =>
         alt=""
         draggable={false}
         style={{ opacity: coverOpacity }}
-        className="size-full object-cover will-change-[opacity] [image-rendering:pixelated]"
+        className="size-full object-cover will-change-[opacity]"
       />
     </m.button>
   );
@@ -96,12 +103,12 @@ export const SelectedWorkCard = () => {
     ref: sectionRef,
     planeRef,
     layout: "slope",
-    count: works.length,
+    count: cards.length,
     spacing: SPACING,
     paused: open,
   });
 
-  const { name, description } = works[active];
+  const { name, description } = cards[active].work;
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -120,9 +127,9 @@ export const SelectedWorkCard = () => {
             ref={planeRef}
             className="absolute top-[60%] left-[56%] aspect-16/10 w-[74%] max-w-136 -translate-1/2 rotate-x-35 rotate-z-22 transform-3d lg:top-[56%]"
           >
-            {works.map((work, index) => (
+            {cards.map(({ key, work }, index) => (
               <DeckCard
-                key={work.name}
+                key={key}
                 work={work}
                 index={index}
                 position={position}
@@ -150,9 +157,11 @@ export const SelectedWorkCard = () => {
             {/* The negative margins line the squares up with the text, not their larger hit areas. */}
             <DeckDots
               labels={works.map((work) => work.name)}
-              active={active}
+              active={active % works.length}
               position={position}
-              onSelect={moveTo}
+              onSelect={(index) => {
+                moveTo(index, works.length);
+              }}
               className="pointer-events-auto -my-1 -mr-1"
             />
           </div>

@@ -1,22 +1,13 @@
 /** Tools with a full-color logo, which a sticker needs. */
 const tools = {
-  angular: { name: "Angular", stickerSrc: "/statics/tools/color/angular.svg" },
   cloudflare: { name: "Cloudflare", stickerSrc: "/statics/tools/color/cloudflare.svg" },
-  csharp: { name: "C#", stickerSrc: "/statics/tools/color/csharp.svg" },
   docker: { name: "Docker", stickerSrc: "/statics/tools/color/docker.svg" },
-  dotnet: { name: ".NET", stickerSrc: "/statics/tools/color/dotnet.svg" },
-  figma: { name: "Figma", stickerSrc: "/statics/tools/color/figma.svg" },
   hono: { name: "Hono", stickerSrc: "/statics/tools/color/hono.svg" },
-  kotlin: { name: "Kotlin", stickerSrc: "/statics/tools/color/kotlin.svg" },
   nestjs: { name: "NestJS", stickerSrc: "/statics/tools/color/nestjs.svg" },
-  playwright: { name: "Playwright", stickerSrc: "/statics/tools/color/playwright.svg" },
   postgresql: { name: "PostgreSQL", stickerSrc: "/statics/tools/color/postgresql.svg" },
-  python: { name: "Python", stickerSrc: "/statics/tools/color/python.svg" },
   react: { name: "React", stickerSrc: "/statics/tools/color/react.svg" },
-  swift: { name: "Swift", stickerSrc: "/statics/tools/color/swift.svg" },
   tailwind: { name: "Tailwind CSS", stickerSrc: "/statics/tools/color/tailwindcss.svg" },
   typescript: { name: "TypeScript", stickerSrc: "/statics/tools/color/typescript.svg" },
-  zod: { name: "Zod", stickerSrc: "/statics/tools/color/zod.svg" },
 };
 
 export interface Work {
@@ -32,102 +23,68 @@ export interface Work {
   imageSrcs: string[];
 }
 
-/** Placeholders. With fewer than six works, the deck shows gaps at its ends. */
+/** At least three, because the deck shows each one twice and needs six cards to have no gaps. */
 export const works: Work[] = [
   {
-    name: "Project One",
-    description: "Placeholder description for project one.",
+    name: "Bangmod Hackathon 2026",
+    description: "Website, staff app, API, and Discord bot for a national coding contest.",
     details: [
-      "Placeholder for the full story of project one. Say what it is, who uses it, and which problem it solves.",
-      "Then say what you did. Name the hard part, the choice you made, and why it was the right one.",
-      "End with the result, such as a number, a launch, or what you learned.",
+      "Bangmod Hackathon is a C/C++ programming contest for Thai high school and vocational students, run by Computer Engineering at KMUTT.",
+      "As lead full-stack developer, I built the website, the staff app, the API, and a Discord bot. Together they cover registration, document review, check-in, round confirmation, and scoring.",
+      "Staff actions leave a signed audit log in PostgreSQL with private data removed, and request logs go to Loki and Better Stack.",
     ],
-    tools: [tools.typescript, tools.react, tools.tailwind, tools.cloudflare],
-    coverSrc: "/statics/placeholder/work-1.png",
+    tools: [tools.typescript, tools.react, tools.tailwind, tools.postgresql, tools.docker],
+    coverSrc: "/statics/works/bmhk-2026-web-1.webp",
     imageSrcs: [
-      "/statics/placeholder/work-1-2.png",
-      "/statics/placeholder/work-1-3.png",
-      "/statics/placeholder/work-1-4.png",
+      "/statics/works/bmhk-2026-web-2.webp",
+      "/statics/works/bmhk-2026-staff-1.webp",
+      "/statics/works/bmhk-2026-staff-2.webp",
     ],
   },
   {
-    name: "Project Two",
-    description: "Placeholder description for project two.",
+    name: "Bangmod Hackathon 2025",
+    description: "Registration site and staff app for 300+ teams.",
     details: [
-      "Placeholder for the full story of project two. Say what it is, who uses it, and which problem it solves.",
-      "Then say what you did. Name the hard part, the choice you made, and why it was the right one.",
-      "End with the result, such as a number, a launch, or what you learned.",
+      "The registration website and staff app for Bangmod Hackathon 2025. I led a team of 6 as lead web developer.",
+      "It took in more than 300 teams and 1,200 participants. Staff used it to verify documents, follow registrations, and record awards.",
+      "After the contest, it delivered more than 1,000 personalized PDF certificates. It is a monorepo with Next.js, Hono, and PostgreSQL.",
     ],
-    tools: [tools.typescript, tools.nestjs, tools.postgresql, tools.docker],
-    coverSrc: "/statics/placeholder/work-2.png",
+    tools: [
+      tools.typescript,
+      tools.react,
+      tools.hono,
+      tools.postgresql,
+      tools.cloudflare,
+      tools.docker,
+    ],
+    coverSrc: "/statics/works/bmhk-2025-web-1.webp",
     imageSrcs: [
-      "/statics/placeholder/work-2-2.png",
-      "/statics/placeholder/work-2-3.png",
-      "/statics/placeholder/work-2-4.png",
+      "/statics/works/bmhk-2025-web-2.webp",
+      "/statics/works/bmhk-2025-staff-1.webp",
+      "/statics/works/bmhk-2025-staff-2.webp",
     ],
   },
   {
-    name: "Project Three",
-    description: "Placeholder description for project three.",
+    name: "ComCamp 36",
+    description: "Registration site and staff app for a camp with 2,000+ sign-ups.",
     details: [
-      "Placeholder for the full story of project three. Say what it is, who uses it, and which problem it solves.",
-      "Then say what you did. Name the hard part, the choice you made, and why it was the right one.",
-      "End with the result, such as a number, a launch, or what you learned.",
+      "ComCamp is a five-day camp where high school students try computer engineering at KMUTT. I led a team of 10 to design and build its registration and staff websites.",
+      "More than 2,000 users registered within one month.",
+      "The staff website cut document review from a month to a week. The stack is Next.js, NestJS, PostgreSQL, and Supabase.",
     ],
-    tools: [tools.python, tools.docker, tools.postgresql],
-    coverSrc: "/statics/placeholder/work-3.png",
+    tools: [
+      tools.typescript,
+      tools.react,
+      tools.nestjs,
+      tools.postgresql,
+      tools.cloudflare,
+      tools.docker,
+    ],
+    coverSrc: "/statics/works/comcamp36-web-1.webp",
     imageSrcs: [
-      "/statics/placeholder/work-3-2.png",
-      "/statics/placeholder/work-3-3.png",
-      "/statics/placeholder/work-3-4.png",
-    ],
-  },
-  {
-    name: "Project Four",
-    description: "Placeholder description for project four.",
-    details: [
-      "Placeholder for the full story of project four. Say what it is, who uses it, and which problem it solves.",
-      "Then say what you did. Name the hard part, the choice you made, and why it was the right one.",
-      "End with the result, such as a number, a launch, or what you learned.",
-    ],
-    tools: [tools.kotlin, tools.swift, tools.figma],
-    coverSrc: "/statics/placeholder/work-4.png",
-    imageSrcs: [
-      "/statics/placeholder/work-4-2.png",
-      "/statics/placeholder/work-4-3.png",
-      "/statics/placeholder/work-4-4.png",
-    ],
-  },
-  {
-    name: "Project Five",
-    description: "Placeholder description for project five.",
-    details: [
-      "Placeholder for the full story of project five. Say what it is, who uses it, and which problem it solves.",
-      "Then say what you did. Name the hard part, the choice you made, and why it was the right one.",
-      "End with the result, such as a number, a launch, or what you learned.",
-    ],
-    tools: [tools.typescript, tools.react, tools.hono, tools.zod, tools.playwright],
-    coverSrc: "/statics/placeholder/work-5.png",
-    imageSrcs: [
-      "/statics/placeholder/work-5-2.png",
-      "/statics/placeholder/work-5-3.png",
-      "/statics/placeholder/work-5-4.png",
-    ],
-  },
-  {
-    name: "Project Six",
-    description: "Placeholder description for project six.",
-    details: [
-      "Placeholder for the full story of project six. Say what it is, who uses it, and which problem it solves.",
-      "Then say what you did. Name the hard part, the choice you made, and why it was the right one.",
-      "End with the result, such as a number, a launch, or what you learned.",
-    ],
-    tools: [tools.csharp, tools.dotnet, tools.angular, tools.docker],
-    coverSrc: "/statics/placeholder/work-6.png",
-    imageSrcs: [
-      "/statics/placeholder/work-6-2.png",
-      "/statics/placeholder/work-6-3.png",
-      "/statics/placeholder/work-6-4.png",
+      "/statics/works/comcamp36-web-2.webp",
+      "/statics/works/comcamp36-staff-1.webp",
+      "/statics/works/comcamp36-staff-2.webp",
     ],
   },
 ];

@@ -85,11 +85,14 @@ export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false 
     setSettled(Number.isInteger(goal) && Math.abs(goal - value) < SETTLED);
   });
 
-  /** Brings a card to the center the short way around. */
-  const moveTo = (index: number) => {
+  /**
+   * Brings a card to the center the short way around. When the cards repeat every `period`, it
+   * takes the nearest copy.
+   */
+  const moveTo = (index: number, period = count) => {
     clearTimeout(settleRef.current);
     const current = Math.round(target.get());
-    target.set(current + wrap(-count / 2, count / 2, index - current));
+    target.set(current + wrap(-period / 2, period / 2, index - current));
   };
 
   useEffect(() => {
