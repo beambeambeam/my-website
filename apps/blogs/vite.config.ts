@@ -1,4 +1,5 @@
 import mdx from "@mdx-js/rollup";
+import rehypeShiki from "@shikijs/rehype";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -12,8 +13,9 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   plugins: [
+    // Shiki colors the code at build time, so it adds no JavaScript to the page.
     // MDX must compile to JavaScript before the React plugin sees it.
-    { enforce: "pre", ...mdx() },
+    { enforce: "pre", ...mdx({ rehypePlugins: [[rehypeShiki, { theme: "vesper" }]] }) },
     tailwindcss(),
     tanstackStart({
       // The build follows the links from `/`, so it finds every post in the list.
