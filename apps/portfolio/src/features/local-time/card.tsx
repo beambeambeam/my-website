@@ -38,6 +38,8 @@ export const LocalTimeCard = () => {
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noreferrer"
+          data-ruido="tap"
+          data-ruido-emphasis="subtle"
           className="absolute bottom-0 left-0 py-inset pl-gutter text-caption text-(--sky-muted) focus-ring hover:underline focus-visible:ring-inset"
         >
           © OpenStreetMap

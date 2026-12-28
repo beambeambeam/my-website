@@ -4,6 +4,7 @@ import { Outlet, createRootRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 
 import { ThemeProvider } from "@/components/theme-provider";
+import { SoundToggle } from "@/features/sound/sound-toggle";
 
 import "@/index.css";
 
@@ -24,6 +25,7 @@ const RootComponent = () => (
       storageKey="vite-ui-theme"
     >
       <Outlet />
+      <SoundToggle />
       <Toaster richColors />
     </ThemeProvider>
     <Suspense>

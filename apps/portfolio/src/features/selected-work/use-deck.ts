@@ -9,6 +9,8 @@ import {
 import type { FocusEvent, PointerEvent, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 
+import { playNote } from "@/features/sound/sound";
+
 /** Quick to answer, with almost no overshoot. */
 const SPRING = { stiffness: 260, damping: 32 };
 
@@ -52,13 +54,14 @@ interface DeckOptions {
   count: number;
   /** Distance between two cards, as a multiple of the card height. */
   spacing: number;
-  /** Stops the deck from running on its own. */
+  /** Stops the deck from running on its own, and keeps it silent. */
   paused?: boolean;
 }
 
 /**
  * Drives an endless deck of `count` cards. All input moves one unbounded `target`, counted in
- * cards, and `position` springs after it.
+ * cards, and `position` springs after it. Each card that the visitor brings to the center plays a
+ * note.
  */
 export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false }: DeckOptions) => {
   const getTravel = LAYOUTS[layout];
@@ -75,10 +78,20 @@ export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false 
   const running = inView && !paused && !hovered && !focused && !reduceMotion;
 
   const pressRef = useRef<Press | null>(null);
+  /** Whether the visitor made the last move. The deck stays silent while it runs on its own. */
+  const drivenRef = useRef(false);
   const settleRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useMotionValueEvent(position, "change", (value) => {
     const goal = target.get();
+
+    if (
+      drivenRef.current &&
+      !paused &&
+      Math.round(value) !== Math.round(position.getPrevious() ?? value)
+    ) {
+      playNote();
+    }
 
     setActive(wrap(0, count, Math.round(value)));
     // Between cards, as in a drag or a scroll, the deck never counts as settled.
@@ -91,6 +104,7 @@ export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false 
    */
   const moveTo = (index: number, period = count) => {
     clearTimeout(settleRef.current);
+    drivenRef.current = true;
     const current = Math.round(target.get());
     target.set(current + wrap(-period / 2, period / 2, index - current));
   };
@@ -99,6 +113,7 @@ export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false 
     const interval = running
       ? setInterval(() => {
           if (!document.hidden) {
+            drivenRef.current = false;
             target.set(Math.round(target.get()) + 1);
           }
         }, HOLD)
@@ -120,6 +135,7 @@ export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false 
       }
 
       event.preventDefault();
+      drivenRef.current = true;
       clearTimeout(settleRef.current);
 
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
@@ -185,6 +201,7 @@ export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false 
 
       if (!press.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
         press.dragging = true;
+        drivenRef.current = true;
         event.currentTarget.setPointerCapture(event.pointerId);
       }
 

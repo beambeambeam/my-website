@@ -7,6 +7,7 @@ import { PixelatedTextSwap } from "@/components/pixelated/text-swap";
 import { toolCategories } from "@/features/lib-tools/data";
 import type { Tool } from "@/features/lib-tools/data";
 import { PixelatedLogo } from "@/features/lib-tools/pixelated-logo";
+import { playNote } from "@/features/sound/sound";
 import type { StickerDesign } from "@/features/stickers/sticker";
 import { StickerSheet } from "@/features/stickers/sticker-sheet";
 
@@ -42,6 +43,9 @@ const stickers: StickerDesign[] = [
     className: "top-41 left-[54%] md:top-[71%] md:left-[14%]",
   },
 ];
+
+/** Volume of the note on hover. Quiet, because the pointer often only passes by. */
+const HOVER_LEVEL = 0.4;
 
 /** The tool under the pointer, or the one with focus after a tap or a Tab. */
 interface ActiveTool {
@@ -152,6 +156,7 @@ export const LibsToolsCard = () => {
                       transition={{ duration: 0.15 }}
                       onHoverStart={() => {
                         setActive({ category: category.label, tool });
+                        playNote(HOVER_LEVEL);
                       }}
                       onHoverEnd={() => {
                         setActive(null);
@@ -165,6 +170,7 @@ export const LibsToolsCard = () => {
                         onClick={(event) => {
                           // Safari does not focus a button on a click or a tap.
                           event.currentTarget.focus();
+                          playNote();
                         }}
                         onFocus={() => {
                           setActive({ category: category.label, tool });

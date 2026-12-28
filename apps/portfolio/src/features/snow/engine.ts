@@ -1,7 +1,9 @@
+import { play } from "@anaarsonist/ruido";
 import { DIA_COLORS } from "@my-website/ui/lib/dia-colors";
 
 import { brushBank, createBank, DRAPE_ROWS, landFlake, stepBank } from "@/features/snow/bank";
 import type { Bank } from "@/features/snow/bank";
+import { playSnow } from "@/features/sound/sound";
 
 /** Size of one snow pixel in CSS px. */
 export const CELL = 3;
@@ -186,6 +188,11 @@ export const runSnow = (sky: HTMLCanvasElement, bankCanvases: HTMLCanvasElement[
         if (before < surface && flake.y >= surface) {
           landFlake(bank, column, flake.size);
 
+          // Snow from the sky never stops, so only the shoved flakes are heard.
+          if (flake.age !== null) {
+            play("flake");
+          }
+
           return false;
         }
       }
@@ -284,6 +291,10 @@ export const runSnow = (sky: HTMLCanvasElement, bankCanvases: HTMLCanvasElement[
           (from.x - view.left) / CELL,
           (pointer.x - view.left) / CELL,
         );
+
+        if (cleared.length > 0) {
+          playSnow(cleared.length);
+        }
 
         const push = Math.max(-40, Math.min(40, (pointer.x - from.x) * 1.5));
 

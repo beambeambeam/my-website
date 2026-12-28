@@ -86,6 +86,8 @@ export const WorkDialog = ({ work, open, onOpenChange }: WorkDialogProps) => {
                       href={work.githubUrl}
                       target="_blank"
                       rel="noreferrer"
+                      data-ruido="tap"
+                      data-ruido-release=""
                       className={cn(buttonVariants({ variant: "outline" }), LINK_CLASSES)}
                     >
                       <HugeiconsIcon icon={GithubIcon} strokeWidth={1.5} className="size-4" />
@@ -95,6 +97,8 @@ export const WorkDialog = ({ work, open, onOpenChange }: WorkDialogProps) => {
                       href={work.liveUrl}
                       target="_blank"
                       rel="noreferrer"
+                      data-ruido="tap"
+                      data-ruido-release=""
                       className={cn(buttonVariants(), LINK_CLASSES)}
                     >
                       Live
