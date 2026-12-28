@@ -1,9 +1,10 @@
 import { defineTheme, glass } from "@anaarsonist/ruido";
-import { struck, tick } from "@anaarsonist/ruido/layers";
+import { noise, struck, tick } from "@anaarsonist/ruido/layers";
 
 /**
- * The built-in glass theme with one more cue: `note`, a soft glass bar that rings longer than a
- * tap. Notes stack, so a quick run of them builds up a chord.
+ * The built-in glass theme with more cues. `note` is a soft glass bar that rings longer than a tap.
+ * Notes stack, so a quick run of them builds up a chord. `snow` and `flake` are plain noise with no
+ * pitch, so they sound like snow and not like glass.
  */
 export const siteGlass = defineTheme({
   name: "site-glass",
@@ -27,6 +28,31 @@ export const siteGlass = defineTheme({
           hardness: 0,
           from: "strong",
         }),
+      ],
+    },
+    // One push of a shovel: a muffled swish with grains that crunch in it. Pushes overlap into one
+    // long shove, and each one differs, so it does not sound like a loop.
+    snow: {
+      gain: 2.2,
+      room: 0.3,
+      retrigger: "stack",
+      vary: { pitch: 0.2, level: 0.25, time: 0.2 },
+      layers: [
+        noise({ color: "pink", frequency: 850, q: 0.7, attack: 0.025, decay: 0.16, peak: 0.16 }),
+        noise({ frequency: 1900, q: 1.2, attack: 0.002, decay: 0.014, peak: 0.13, offset: 0.012 }),
+        noise({ frequency: 1300, q: 1.4, attack: 0.002, decay: 0.018, peak: 0.15, offset: 0.041 }),
+        noise({ frequency: 2400, q: 1.2, attack: 0.002, decay: 0.01, peak: 0.09, offset: 0.067 }),
+      ],
+    },
+    // One clump that lands: a soft pat.
+    flake: {
+      gain: 4,
+      room: 0.3,
+      retrigger: "stack",
+      minInterval: 0.05,
+      vary: { pitch: 0.3, level: 0.4 },
+      layers: [
+        noise({ color: "pink", frequency: 1100, q: 1, attack: 0.003, decay: 0.022, peak: 0.12 }),
       ],
     },
   },

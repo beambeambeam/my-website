@@ -8,7 +8,16 @@ const STORAGE_KEY = "sound";
 /** Below the default of 1, so the site stays under music or a call. */
 const VOLUME = 0.6;
 
+/** Shortest time in ms between two pushes of snow. A push lasts longer, so they overlap. */
+const SNOW_GAP = 90;
+
+/** Columns of snow in one push that make the loudest sound. */
+const FULL_SHOVE = 40;
+
 const nextNote = createLadder();
+
+let shoved = 0;
+let shovedAt = -Infinity;
 
 /** A browser that blocks site data throws on any use of the storage. Sound works without it. */
 const withStorage = <Result>(access: (storage: Storage) => Result) => {
@@ -48,4 +57,17 @@ export const playNote = (level = 1) => {
   const { pitch, volume, isTop } = nextNote(performance.now());
 
   play("note", { pitch, volume: volume * level, emphasis: isTop ? "strong" : "normal" });
+};
+
+/** Call it for every move that shoves snow. The more columns between two sounds, the louder. */
+export const playSnow = (columns: number) => {
+  const now = performance.now();
+
+  shoved += columns;
+
+  if (now - shovedAt >= SNOW_GAP) {
+    play("snow", { volume: 0.3 + 0.7 * Math.min(1, shoved / FULL_SHOVE) });
+    shoved = 0;
+    shovedAt = now;
+  }
 };
