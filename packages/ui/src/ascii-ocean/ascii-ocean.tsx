@@ -36,6 +36,10 @@ export const AsciiOcean = ({ swimmerScale = 1, className }: AsciiOceanProps) => 
       ref={canvasRef}
       aria-hidden="true"
       data-slot="ascii-ocean"
+      // The splash. Silent in an app that does not bind ruido.
+      data-ruido="tap"
+      data-ruido-on="press"
+      data-ruido-emphasis="subtle"
       className={cn(
         "block size-full font-mono text-foreground opacity-0 transition-opacity duration-700 data-ready:opacity-100",
         className,

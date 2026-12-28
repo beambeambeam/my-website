@@ -42,6 +42,7 @@ const ProfileLink = ({ label, text, href }: Link) => {
   return (
     <a
       href={href}
+      data-ruido={href === undefined ? undefined : "tap"}
       {...(href?.startsWith("http") === true && { target: "_blank", rel: "noreferrer" })}
       onPointerEnter={() => {
         setActive(href !== undefined);

@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence, LazyMotion, domAnimation, useTransform, wrap } from "motion/react";
 import type { MotionValue } from "motion/react";
@@ -147,6 +148,7 @@ export const SelectedWorkCard = () => {
                 onOpen={() => {
                   setOpened(work);
                   setOpen(true);
+                  play("open");
                 }}
               />
             ))}
@@ -200,7 +202,15 @@ export const SelectedWorkCard = () => {
       </section>
       {opened !== null && (
         <Suspense>
-          <WorkDialog work={opened} open={open} onOpenChange={setOpen} />
+          <WorkDialog
+            work={opened}
+            open={open}
+            onOpenChange={(next) => {
+              // Every way to close it ends here: the button, Escape, and a click outside.
+              play(next ? "open" : "close");
+              setOpen(next);
+            }}
+          />
         </Suspense>
       )}
     </LazyMotion>

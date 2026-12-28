@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { getImageSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { animate, useMotionValueEvent, useReducedMotion } from "motion/react";
@@ -5,6 +6,7 @@ import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
+import { playNote } from "@/features/sound/sound";
 import { createStickerArt, renderSticker, STICKER_CELLS } from "@/features/stickers/foil";
 import type { StickerArt, StickerPose } from "@/features/stickers/foil";
 
@@ -33,6 +35,9 @@ const REST_TIME = 50;
 
 /** Shortest time in ms between two moves, so a tiny gap does not read as a huge speed. */
 const MIN_MOVE_TIME = 8;
+
+/** Semitones from a tap. An octave down, so the landing answers higher. */
+const PEEL_PITCH = -12;
 
 const KEY_MOVES = new Map([
   ["ArrowLeft", { x: -KEY_STEP, y: 0 }],
@@ -197,6 +202,7 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
     if (parent === null || reduceMotion) {
       moveTo(element, { x: origin.x + offset.x, y: origin.y + offset.y });
       land();
+      playNote();
 
       return;
     }
@@ -229,6 +235,7 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
 
           if (moving === 0) {
             land();
+            playNote();
           }
         },
       });
@@ -304,6 +311,7 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
       }
 
       drag.detached = true;
+      play("tap", { emphasis: "subtle", pitch: PEEL_PITCH });
       poseRef.current.lifted = true;
       animatePull(0);
     }
@@ -366,6 +374,12 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
       }
 
       onPick();
+
+      // A held key repeats many times a second.
+      if (!event.repeat) {
+        playNote();
+      }
+
       moveTo(element, { x: element.offsetLeft + move.x, y: element.offsetTop + move.y });
     }
   };

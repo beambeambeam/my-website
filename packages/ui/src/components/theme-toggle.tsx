@@ -94,7 +94,10 @@ const PixelGlyph = ({ name, grid, className }: PixelGlyphProps) => (
   </AnimatePresence>
 );
 
-/** Shows the moon at night (dark mode) and the sun by day (light mode). A click switches. */
+/**
+ * Shows the moon at night (dark mode) and the sun by day (light mode). A click switches. Spread
+ * `sound` on the button. It is silent in an app that does not bind ruido.
+ */
 export const useThemeSwitch = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
@@ -102,6 +105,8 @@ export const useThemeSwitch = () => {
   return {
     glyph: isDark ? ("moon" as const) : ("sun" as const),
     label: isDark ? "Switch to light mode" : "Switch to dark mode",
+    // Up to the day, down to the night.
+    sound: { "data-ruido": "toggle", "data-ruido-pitch": isDark ? 3 : -3 },
     toggle: () => {
       setTheme(isDark ? "light" : "dark");
     },
@@ -110,13 +115,14 @@ export const useThemeSwitch = () => {
 
 /** Small pixel sun or moon button. The background keeps the white moon visible on the snow. */
 export const ThemeToggle = ({ className }: { className?: string }) => {
-  const { glyph, label, toggle } = useThemeSwitch();
+  const { glyph, label, sound, toggle } = useThemeSwitch();
 
   return (
     <button
       type="button"
       aria-label={label}
       onClick={toggle}
+      {...sound}
       className={cn(
         "flex size-8 items-center justify-center bg-background text-foreground focus-ring transition-[color,scale] duration-150 hover:text-muted-foreground focus-visible:ring-inset motion-safe:active:scale-95",
         className,

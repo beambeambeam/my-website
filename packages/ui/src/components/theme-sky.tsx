@@ -233,7 +233,7 @@ const createBody = (painter: Painter, ringColor: string, reflected: boolean) => 
  * `reflected` shows the body as a rippling reflection in a pond.
  */
 export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
-  const { glyph, label, toggle } = useThemeSwitch();
+  const { glyph, label, sound, toggle } = useThemeSwitch();
 
   const bodies = useMemo(
     () => ({
@@ -252,6 +252,7 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
         type="button"
         aria-label={label}
         onClick={toggle}
+        {...sound}
         className="peer absolute inset-[22%] z-10 cursor-pointer rounded-full focus-ring"
       />
       {/* `!` keeps the release smooth, because next-themes turns transitions off on a switch. */}
