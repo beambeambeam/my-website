@@ -9,9 +9,15 @@ interface Cue {
   count: number;
 }
 
+type Values = Record<string, number>;
+
 interface SceneValue {
   cue: Cue;
-  play: (name: string) => void;
+  /** The numbers that the reader can drag in the text. */
+  values: Values;
+  /** Plays a cue. It can also set some of the numbers. */
+  play: (name: string, next?: Values) => void;
+  setValue: (name: string, value: number) => void;
 }
 
 const SceneContext = createContext<SceneValue | null>(null);
@@ -26,18 +32,34 @@ export const useScene = () => {
   return scene;
 };
 
-/** Connects the triggers in its text to the demo beside them. */
-export const Scene = ({ children }: { children: ReactNode }) => {
+interface SceneProps {
+  /** The first value of each number that a `Scrub` changes. */
+  initial?: Values;
+  children: ReactNode;
+}
+
+const NO_VALUES: Values = {};
+
+/** Connects the triggers and numbers in its text to the demo beside them. */
+export const Scene = ({ initial = NO_VALUES, children }: SceneProps) => {
   const [cue, setCue] = useState<Cue>({ name: null, count: 0 });
+  const [values, setValues] = useState(initial);
 
   const scene = useMemo(
     () => ({
       cue,
-      play: (name: string) => {
+      values,
+      play: (name: string, next?: Values) => {
         setCue(({ count }) => ({ name, count: count + 1 }));
+        setValues((current) => ({ ...current, ...next }));
+      },
+      setValue: (name: string, value: number) => {
+        // The numbers no longer match the last trigger, so its highlight goes away.
+        setCue(({ count }) => ({ name: null, count }));
+        setValues((current) => ({ ...current, [name]: value }));
       },
     }),
-    [cue],
+    [cue, values],
   );
 
   return <SceneContext value={scene}>{children}</SceneContext>;
@@ -46,11 +68,13 @@ export const Scene = ({ children }: { children: ReactNode }) => {
 interface TriggerProps {
   /** The cue that the demo in the same scene plays. */
   to: string;
+  /** Numbers of the scene that change with the cue. */
+  set?: Values;
   children: ReactNode;
 }
 
 /** A phrase that plays a cue on hover, keyboard focus, click, or tap. */
-export const Trigger = ({ to, children }: TriggerProps) => {
+export const Trigger = ({ to, set, children }: TriggerProps) => {
   const { cue, play } = useScene();
 
   return (
@@ -59,16 +83,16 @@ export const Trigger = ({ to, children }: TriggerProps) => {
       onPointerEnter={(event) => {
         // A tap also enters, and its click already plays the cue.
         if (event.pointerType === "mouse") {
-          play(to);
+          play(to, set);
         }
       }}
       onFocus={(event) => {
         if (event.currentTarget.matches(":focus-visible")) {
-          play(to);
+          play(to, set);
         }
       }}
       onClick={() => {
-        play(to);
+        play(to, set);
       }}
       className={cn(
         "cursor-pointer font-medium underline decoration-dotted underline-offset-4 focus-ring transition-colors duration-150",

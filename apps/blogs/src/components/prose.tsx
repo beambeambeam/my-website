@@ -2,12 +2,15 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentProps } from "react";
 
 import { Scene, Trigger } from "@/components/scene";
+import { Scrub } from "@/components/scrub";
 
-/** Styles plain Markdown, and gives every post `Scene` and `Trigger` without an import. */
+/** Styles plain Markdown, and gives every post `Scene`, `Trigger`, and `Scrub` without an import. */
 export const proseComponents: MDXComponents = {
   Scene,
   Trigger,
+  Scrub,
   h2: ({ children }) => <h2 className="mt-12 mb-3 text-title">{children}</h2>,
+  h3: ({ children }) => <h3 className="mt-8 mb-3 text-heading">{children}</h3>,
   p: ({ children }) => <p className="my-6 text-pretty">{children}</p>,
   a: ({ children, href }: ComponentProps<"a">) => (
     <a
