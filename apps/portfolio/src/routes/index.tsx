@@ -15,6 +15,7 @@ import { ThemeSky } from "@/components/theme-sky";
 import { ExperienceCard } from "@/features/experience/card";
 import { LibsToolsCard } from "@/features/lib-tools/card";
 import { LocalTimeCard } from "@/features/local-time/card";
+import { SelectedWorkCard } from "@/features/selected-work/card";
 import { isSnowSeason } from "@/features/snow/season";
 import { SnowBank } from "@/features/snow/snow-bank";
 import { Snowfall } from "@/features/snow/snowfall";
@@ -67,8 +68,10 @@ const HomeComponent = () => {
               <ProfileLinks />
             </PixelatedBlockReveal>
           </Block>
-          {/* Reserved for a future project. Hidden below lg. */}
-          <Block cols={4} rows={3} className="max-lg:hidden" />
+          <Block cols={4} rows={3} className="relative">
+            <SelectedWorkCard />
+            {snowing && <SnowBank rows={6} />}
+          </Block>
           <Block cols={4}>
             <PixelatedBlockReveal>
               <ExperienceCard />

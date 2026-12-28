@@ -12,13 +12,13 @@ const colSpans = {
   7: "col-span-3 lg:col-span-7",
 };
 
-const rowSpans = { 1: "row-span-1", 3: "row-span-3" };
+const rowSpans = { 1: "row-span-1", 3: "lg:row-span-3" };
 
 interface BlockProps {
   children?: ReactNode;
   /** Grid columns the block spans from lg. */
   cols?: keyof typeof colSpans;
-  /** Grid rows the block spans. */
+  /** Grid rows the block spans from lg. */
   rows?: keyof typeof rowSpans;
   className?: string;
 }
