@@ -46,7 +46,7 @@ const GalleryImage = ({ src, label, index, count, position, onSelect }: GalleryI
       type="button"
       aria-label={label}
       style={{ transform, opacity }}
-      className="absolute inset-0 cursor-[inherit] overflow-hidden border bg-background will-change-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="absolute inset-0 cursor-[inherit] overflow-hidden border bg-background focus-ring will-change-transform"
       onClick={() => {
         onSelect(index);
       }}
@@ -124,7 +124,7 @@ export const WorkGallery = ({ work }: { work: Work }) => {
         active={active}
         position={position}
         onSelect={moveTo}
-        className="absolute inset-y-0 right-1 flex-col justify-center lg:right-4"
+        className="absolute inset-y-0 right-1 flex-col justify-center sm:right-5"
       />
     </div>
   );

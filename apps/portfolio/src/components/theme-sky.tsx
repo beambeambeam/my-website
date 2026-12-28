@@ -245,13 +245,13 @@ export const ThemeSky = ({ reflected = false }: { reflected?: boolean }) => {
   const { src, getSource } = bodies[glyph];
 
   return (
-    <div className="absolute top-2 right-6 size-72 max-xl:hidden">
+    <div className="absolute top-0 right-6 size-72 max-xl:hidden">
       {/* Above the page, so it takes clicks. Covers only the disc. */}
       <button
         type="button"
         aria-label={label}
         onClick={toggle}
-        className="peer absolute inset-[22%] z-10 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="peer absolute inset-[22%] z-10 cursor-pointer rounded-full focus-ring"
       />
       {/* `!` keeps the release smooth, because next-themes turns transitions off on a switch. */}
       <div

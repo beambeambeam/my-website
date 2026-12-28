@@ -8,7 +8,7 @@ import { getElementSource } from "@/lib/pixel-sweep";
 interface Link {
   label: string;
   text: string;
-  /** Without it, the row goes nowhere. */
+  /** Without it, the row goes nowhere, so it does not react to the pointer. */
   href?: string;
 }
 
@@ -45,7 +45,7 @@ const ProfileLink = ({ label, text, href }: Link) => {
       href={href}
       {...(href?.startsWith("http") === true && { target: "_blank", rel: "noreferrer" })}
       onPointerEnter={() => {
-        setActive(true);
+        setActive(href !== undefined);
       }}
       onPointerLeave={() => {
         setActive(false);
@@ -57,7 +57,7 @@ const ProfileLink = ({ label, text, href }: Link) => {
         setActive(false);
       }}
       className={cn(
-        "relative flex min-w-0 flex-1 items-center px-4 py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-6 md:py-0 lg:max-xl:pr-1",
+        "relative flex min-h-6 min-w-0 flex-1 items-center px-gutter py-2.5 focus-ring focus-visible:ring-inset md:py-0 lg:max-xl:pr-1",
         href === undefined && "cursor-default",
       )}
     >
@@ -91,13 +91,13 @@ const ProfileLink = ({ label, text, href }: Link) => {
 };
 
 export const ProfileLinks = () => (
-  <div className="flex h-full flex-col gap-1 py-3">
-    <h2 className="px-4 text-eyebrow text-muted-foreground uppercase sm:px-6">Links</h2>
+  <div className="flex h-full flex-col gap-1 pt-inset pb-2">
+    <h2 className="px-gutter text-eyebrow text-muted-foreground uppercase">Links</h2>
     <ul className="group/list flex flex-1 flex-col">
       {links.map((link) => (
         <li
           key={link.label}
-          className="flex flex-1 transition-opacity duration-200 group-hover/list:not-hover:opacity-30"
+          className="flex flex-1 transition-opacity duration-200 group-has-[a[href]:hover]/list:not-hover:opacity-30"
         >
           <ProfileLink {...link} />
         </li>

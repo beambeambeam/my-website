@@ -46,7 +46,7 @@ const HomeComponent = () => {
               fallback={profile.name.charAt(0)}
             />
           </Block>
-          <Block cols={7} className="flex items-center p-4 sm:p-6">
+          <Block cols={7} className="flex items-center p-gutter">
             <h1 ref={greetingRef} className="text-display">
               <span className="block">
                 <PixelatedTextReveal text="Hi, I’m Beam." />

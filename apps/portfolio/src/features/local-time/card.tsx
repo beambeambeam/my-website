@@ -16,7 +16,7 @@ export const LocalTimeCard = () => {
   const { sky, style } = useLocalSky();
 
   return (
-    <div style={style} className="relative isolate grid grid-cols-2 text-(--sky-ink)">
+    <div style={style} className="relative isolate grid h-full grid-cols-2 text-(--sky-ink)">
       <PixelatedGradient base={sky.base} glows={sky.glows} className="-z-10" />
       <h2 className="sr-only">
         Local time, {ZONE_LABEL}, {sky.name.toLowerCase()} sky
@@ -31,25 +31,25 @@ export const LocalTimeCard = () => {
         <p className="absolute inset-0 grid place-items-center text-title [text-shadow:0_0_6px_var(--sky-base),0_0_2px_var(--sky-base)]">
           Bangkok
         </p>
-        <div className="absolute top-0 left-0 p-4">
-          <p className="text-eyebrow text-(--sky-muted) uppercase">I’m based in</p>
-        </div>
+        <p className="absolute top-0 left-0 py-inset pl-gutter text-eyebrow text-(--sky-muted) uppercase">
+          I’m based in
+        </p>
         <a
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noreferrer"
-          className="absolute bottom-0 left-0 p-2 text-caption text-(--sky-muted) hover:underline"
+          className="absolute bottom-0 left-0 py-inset pl-gutter text-caption text-(--sky-muted) focus-ring hover:underline focus-visible:ring-inset"
         >
           © OpenStreetMap
         </a>
       </div>
-      <div className="relative aspect-square">
+      <div className="relative">
         <LensClock
           timeZone={TIME_ZONE}
           theme="light"
           className={cn("w-full rounded-none shadow-none", SKY_CLOCK)}
         />
-        <p className="absolute bottom-0 left-0 p-2 text-label">{ZONE_LABEL}</p>
+        <p className="absolute bottom-0 left-0 py-inset pl-gutter text-label">{ZONE_LABEL}</p>
       </div>
     </div>
   );

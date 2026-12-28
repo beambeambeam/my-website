@@ -72,7 +72,7 @@ const DeckCard = ({ work, index, position, onSelect, onOpen }: DeckCardProps) =>
       tabIndex={index < works.length ? 0 : -1}
       aria-label={`${work.name}: ${work.description}`}
       style={{ transform, opacity }}
-      className="absolute inset-0 cursor-zoom-in overflow-hidden border bg-background shadow-2xl will-change-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="absolute inset-0 cursor-zoom-in overflow-hidden border bg-background shadow-2xl focus-ring will-change-transform"
       onClick={() => {
         onSelect(index);
         onOpen();
@@ -156,7 +156,7 @@ export const SelectedWorkCard = () => {
           />
           <GradualBlur height="7rem" layers={BLUR_LAYERS} className="absolute inset-x-0 bottom-0" />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1 px-4 pt-6 sm:px-6">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1 px-gutter pt-inset">
           <div className="flex items-center justify-between">
             <h2 id="selected-work" className="text-eyebrow text-muted-foreground uppercase">
               Selected Work

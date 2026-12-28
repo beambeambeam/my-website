@@ -375,7 +375,7 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
       type="button"
       aria-label={`${name} sticker. Move it with the arrow keys.`}
       className={cn(
-        "absolute cursor-grab touch-none rounded-lg outline-none select-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing",
+        "absolute cursor-grab touch-none focus-ring select-none active:cursor-grabbing",
         share === null && className,
       )}
       style={{

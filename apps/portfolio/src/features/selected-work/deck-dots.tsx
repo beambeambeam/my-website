@@ -26,7 +26,7 @@ const DeckDot = ({ label, index, count, active, position, onSelect }: DeckDotPro
       type="button"
       aria-label={`Show ${label}`}
       aria-current={active}
-      className="flex size-6 cursor-pointer items-center justify-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="flex size-6 cursor-pointer items-center justify-center focus-ring"
       onClick={() => {
         onSelect(index);
       }}

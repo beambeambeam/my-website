@@ -1,7 +1,7 @@
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PixelatedTextSwap } from "@/components/pixelated/text-swap";
 import { toolCategories } from "@/features/lib-tools/data";
@@ -43,7 +43,8 @@ const stickers: StickerDesign[] = [
   },
 ];
 
-interface HoveredTool {
+/** The tool under the pointer, or the one with focus after a tap or a Tab. */
+interface ActiveTool {
   category: string;
   tool: Tool;
 }
@@ -53,18 +54,45 @@ const toolNames = [
   ...toolCategories.flatMap((category) => category.tools.map((tool) => tool.name)),
 ];
 
+/**
+ * Keeps the hue of a brand color, but limits its lightness so the name is readable. Dark mode lifts
+ * dark colors, such as the purple of C#. Light mode darkens pale ones, such as the cyan of React.
+ */
+const getNameColor = ({ color }: Tool) =>
+  `oklch(from ${color} clamp(var(--min-lightness), l, var(--max-lightness)) c h)`;
+
 export const LibsToolsCard = () => {
-  const [hovered, setHovered] = useState<HoveredTool | null>(null);
+  const [active, setActive] = useState<ActiveTool | null>(null);
   const reduceMotion = useReducedMotion() === true;
+
+  const hasActive = active !== null;
+
+  // Safari on iOS can keep the focus on a button after a tap elsewhere, so the blur never comes.
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Element && event.target.closest("[data-tool]") !== null)) {
+        setActive(null);
+      }
+    };
+
+    if (hasActive) {
+      document.addEventListener("pointerdown", onPointerDown);
+    }
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [hasActive]);
 
   return (
     <LazyMotion features={domAnimation} strict>
       <div>
         <h2 className="sr-only">Libs &amp; Tools</h2>
-        <div className="grid md:grid-cols-[max-content_minmax(0,1fr)]">
+        {/* The line continues the first line of the page grid. Below xl that column is too narrow. */}
+        <div className="grid md:grid-cols-[calc((100%-3px)/4)_minmax(0,1fr)] lg:max-xl:grid-cols-[max-content_minmax(0,1fr)]">
           <StickerSheet
             designs={stickers}
-            className="flex flex-col gap-1 px-4 py-3 max-md:min-h-64 sm:px-6"
+            className="flex flex-col gap-1 px-gutter py-inset max-md:min-h-64 md:pr-0 lg:max-xl:pr-gutter"
           >
             {(sheet) => (
               <>
@@ -75,15 +103,15 @@ export const LibsToolsCard = () => {
                 >
                   {toolNames.map((name) => (
                     <span key={name} className="invisible col-start-1 row-start-1">
-                      {name.replaceAll(" ", "-")}
+                      {name}
                     </span>
                   ))}
-                  <div className="col-start-1 row-start-1">
+                  <div className="col-start-1 row-start-1 [--max-lightness:0.52] [--min-lightness:0] dark:[--max-lightness:1] dark:[--min-lightness:0.66]">
                     <AnimatePresence mode="wait">
                       <PixelatedTextSwap
-                        key={hovered?.tool.name ?? "default"}
-                        text={(hovered?.tool.name ?? "these tools").replaceAll(" ", "-")}
-                        color={hovered?.tool.color}
+                        key={active?.tool.name ?? "default"}
+                        text={active?.tool.name ?? "these tools"}
+                        color={active === null ? undefined : getNameColor(active.tool)}
                       />
                     </AnimatePresence>
                   </div>
@@ -92,19 +120,25 @@ export const LibsToolsCard = () => {
               </>
             )}
           </StickerSheet>
-          <div className="flex flex-col border-t md:border-t-0 md:border-l">
+          <div className="flex flex-col gap-6 border-t px-gutter pt-inset pb-rest md:border-t-0 md:border-l">
             {toolCategories.map((category) => (
-              <div
-                key={category.label}
-                className="flex flex-col gap-1.5 px-4 py-3 last:pb-24 sm:px-6"
-              >
+              <div key={category.label} className="flex flex-col gap-1.5">
                 <h3
                   className={cn(
                     "text-label transition-opacity duration-200",
-                    hovered !== null && hovered.category !== category.label && "opacity-30",
+                    active !== null && active.category !== category.label && "opacity-30",
                   )}
                 >
                   {category.label}
+                  {/* On phones the title above can be off screen, so the name also shows here. */}
+                  {active?.category === category.label && (
+                    <span
+                      aria-hidden="true"
+                      className="ml-2 text-caption text-muted-foreground md:hidden"
+                    >
+                      {active.tool.name}
+                    </span>
+                  )}
                 </h3>
                 <ul className="flex flex-wrap gap-3">
                   {category.tools.map((tool) => (
@@ -112,19 +146,35 @@ export const LibsToolsCard = () => {
                       key={tool.name}
                       className={cn(
                         "size-8 transition-opacity duration-200",
-                        hovered !== null && hovered.tool.name !== tool.name && "opacity-30",
+                        active !== null && active.tool.name !== tool.name && "opacity-30",
                       )}
                       whileHover={reduceMotion ? undefined : { scale: 1.1 }}
                       transition={{ duration: 0.15 }}
                       onHoverStart={() => {
-                        setHovered({ category: category.label, tool });
+                        setActive({ category: category.label, tool });
                       }}
                       onHoverEnd={() => {
-                        setHovered(null);
+                        setActive(null);
                       }}
                     >
-                      <span className="sr-only">{tool.name}</span>
-                      <PixelatedLogo tool={tool} active={hovered?.tool.name === tool.name} />
+                      <button
+                        type="button"
+                        data-tool
+                        aria-label={tool.name}
+                        className="block size-full cursor-default focus-ring"
+                        onClick={(event) => {
+                          // Safari does not focus a button on a click or a tap.
+                          event.currentTarget.focus();
+                        }}
+                        onFocus={() => {
+                          setActive({ category: category.label, tool });
+                        }}
+                        onBlur={() => {
+                          setActive(null);
+                        }}
+                      >
+                        <PixelatedLogo tool={tool} active={active?.tool.name === tool.name} />
+                      </button>
                     </m.li>
                   ))}
                 </ul>

@@ -49,7 +49,7 @@
   --sidebar-ring: oklch(0.235 0.008 82);
   --font-sans: "Geist", sans-serif;
   --font-mono: "Geist", sans-serif;
-  --radius: 0.5rem;
+  --radius: 0rem;
   --shadow-x: 0px;
   --shadow-y: 4px;
   --shadow-blur: 10px;
@@ -66,6 +66,13 @@
   --shadow-2xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.25);
   --tracking-normal: 0.01em;
   --spacing: 0.25rem;
+  --gutter: 1rem;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
 }
 
 .dark {
@@ -103,7 +110,6 @@
   --sidebar-ring: oklch(0.852 0.0205 100.6306);
   --font-sans: "Geist", sans-serif;
   --font-mono: "Geist", sans-serif;
-  --radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 6px;
   --shadow-blur: 15px;
@@ -157,13 +163,24 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /*
+   * Spacing roles. Register a new role in `lib/utils.ts`, so `cn` knows it is a spacing.
+   * `gutter` is the space between a side line and the content: 16px on phones, 24px from sm.
+   * `inset` is the space between a top or bottom line and the content.
+   * `rest` is the empty space that ends the last block of a page, where the snow lands.
+   */
+  --spacing-gutter: var(--gutter);
+  --spacing-inset: 1rem;
+  --spacing-rest: 12rem;
+
+  /* Multiples of one radius, so a radius of 0 makes every corner sharp. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
+  --radius-4xl: calc(var(--radius) * 3);
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -204,6 +221,12 @@
   --text-heading--line-height: 1.5;
   --text-heading--letter-spacing: -0.01em;
   --text-heading--font-weight: 500;
+
+  /* Large running text: the story of a work, or the details beside a heading. */
+  --text-lead: 1rem;
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.01em;
+  --text-lead--font-weight: 400;
 
   /* Default text. Add `font-medium` for the name of a row. */
   --text-body: 0.875rem;
@@ -268,6 +291,11 @@
       opacity: 0.2;
     }
   }
+}
+
+/* The one focus ring. Add `focus-visible:ring-inset` where the edge of a block would clip it. */
+@utility focus-ring {
+  @apply outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 
 @layer base {
