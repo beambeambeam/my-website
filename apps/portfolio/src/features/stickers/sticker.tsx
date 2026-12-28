@@ -6,7 +6,7 @@ import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-import { playNote } from "@/features/sound/sound";
+import { playNote, playPeel } from "@/features/sound/sound";
 import { createStickerArt, renderSticker, STICKER_CELLS } from "@/features/stickers/foil";
 import type { StickerArt, StickerPose } from "@/features/stickers/foil";
 
@@ -36,8 +36,8 @@ const REST_TIME = 50;
 /** Shortest time in ms between two moves, so a tiny gap does not read as a huge speed. */
 const MIN_MOVE_TIME = 8;
 
-/** Semitones from a tap. An octave down, so the landing answers higher. */
-const PEEL_PITCH = -12;
+/** Pull in cells between two clicks of the glue. A faster drag clicks faster. */
+const PEEL_STEP = 1.5;
 
 const KEY_MOVES = new Map([
   ["ArrowLeft", { x: -KEY_STEP, y: 0 }],
@@ -66,6 +66,8 @@ interface Drag {
   /** Sticker position at the start, in px. */
   origin: Point;
   detached: boolean;
+  /** Pull in cells at the last click of the glue. */
+  peeled: number;
   /** Distance from the start to the last pointer position, in px. */
   offset: Point;
   /** Speed of the last move, in px per second. */
@@ -263,6 +265,7 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
       velocity: { x: 0, y: 0 },
       movedAt: event.timeStamp,
       detached: caught,
+      peeled: 0,
       follow: caught ? 1 : 0,
     };
     onPick();
@@ -305,13 +308,19 @@ export const Sticker = ({ design, light, zIndex, onPick }: StickerProps) => {
       poseRef.current.direction = { x: x / distance, y: y / distance };
 
       if (pull < DETACH_PULL) {
+        // Only glue that comes off for the first time clicks, not a corner that goes back down.
+        if (pull >= drag.peeled + PEEL_STEP) {
+          drag.peeled = pull;
+          playPeel(pull / DETACH_PULL);
+        }
+
         setPull(pull);
 
         return;
       }
 
       drag.detached = true;
-      play("tap", { emphasis: "subtle", pitch: PEEL_PITCH });
+      play("rip");
       poseRef.current.lifted = true;
       animatePull(0);
     }

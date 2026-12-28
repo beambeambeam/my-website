@@ -14,6 +14,9 @@ const SNOW_GAP = 90;
 /** Columns of snow in one push that make the loudest sound. */
 const FULL_SHOVE = 40;
 
+/** Semitones that the clicks of a peel climb until the sticker is off. */
+const PEEL_CLIMB = 7;
+
 const nextNote = createLadder();
 
 let shoved = 0;
@@ -70,4 +73,12 @@ export const playSnow = (columns: number) => {
     shoved = 0;
     shovedAt = now;
   }
+};
+
+/**
+ * Plays one click of the glue. `progress` goes from 0, stuck, to 1, off. Most clicks are faint and
+ * a few are loud, as in a real sheet of foil.
+ */
+export const playPeel = (progress: number) => {
+  play("peel", { pitch: progress * PEEL_CLIMB, volume: 0.3 + 0.7 * Math.random() ** 2 });
 };
