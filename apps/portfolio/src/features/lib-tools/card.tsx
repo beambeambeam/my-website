@@ -61,10 +61,11 @@ export const LibsToolsCard = () => {
     <LazyMotion features={domAnimation} strict>
       <div>
         <h2 className="sr-only">Libs &amp; Tools</h2>
-        <div className="grid md:grid-cols-[max-content_minmax(0,1fr)]">
+        {/* The line continues the first line of the page grid. Below xl that column is too narrow. */}
+        <div className="grid md:grid-cols-[calc((100%-3px)/4)_minmax(0,1fr)] lg:max-xl:grid-cols-[max-content_minmax(0,1fr)]">
           <StickerSheet
             designs={stickers}
-            className="flex flex-col gap-1 px-4 py-3 max-md:min-h-64 sm:px-6"
+            className="flex flex-col gap-1 px-gutter py-inset max-md:min-h-64 md:pr-0 lg:max-xl:pr-gutter"
           >
             {(sheet) => (
               <>
@@ -92,12 +93,9 @@ export const LibsToolsCard = () => {
               </>
             )}
           </StickerSheet>
-          <div className="flex flex-col border-t md:border-t-0 md:border-l">
+          <div className="flex flex-col gap-6 border-t px-gutter pt-inset pb-rest md:border-t-0 md:border-l">
             {toolCategories.map((category) => (
-              <div
-                key={category.label}
-                className="flex flex-col gap-1.5 px-4 py-3 last:pb-24 sm:px-6"
-              >
+              <div key={category.label} className="flex flex-col gap-1.5">
                 <h3
                   className={cn(
                     "text-label transition-opacity duration-200",

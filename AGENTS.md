@@ -20,9 +20,20 @@
 - `text-body` is the default, so do not repeat it. For emphasis in body text, add `font-medium`.
 - When you add a role, also register it in `packages/ui/src/lib/utils.ts`. Without this, `cn` drops the class.
 
+# Spacing, lines, and corners
+
+- `globals.css` defines three spacing roles: `gutter` is the space beside a side line, `inset` is the space beside a top or bottom line, and `rest` is the 192px of empty space that ends the last block of a page. In `apps/portfolio`, use `px-gutter` and `pt-inset` for content in a block. Do not write `px-4 sm:px-6`. Keep `pb-rest` on the last block, because the snow lands there.
+- Inside a block, use a gap of 4px between an eyebrow and its text, 12px between objects, and 24px or 32px between groups.
+- Lines are 1px in `border`. Line up a line inside a block with a line of the page grid where the content fits.
+- `--radius` is 0, so all corners are sharp. Use `rounded-none` only to undo a `rounded-full` or a fixed radius in a shared component.
+- Use `focus-ring` for keyboard focus. Add `focus-visible:ring-inset` when the element touches the edge of a block.
+- Only an element that does something may react to a click or show a pointer. Make its hit area at least 24px on each side, and 40px for main actions.
+- When you add a spacing role, also register it in `packages/ui/src/lib/utils.ts`.
+
 # UI package
 
 - `packages/ui/src/components/` holds shadcn components in the `base-mira` style. Add a component with `bunx shadcn add <name>` from `packages/ui`. Then run `bun run format`.
+- Wrap `buttonVariants()` in `cn` when you add classes. Alone, it keeps both classes of a conflict, such as `border-transparent` and `border-border`.
 - Do not hand-edit the generated component style. `vite.config.ts` relaxes four lint rules for this folder.
 - Use Hugeicons for all icons: `@hugeicons/react` and `@hugeicons/core-free-icons`.
 

@@ -2,10 +2,14 @@ import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-/** The text roles from `globals.css`. Without this, `cn` reads them as colors and drops them. */
+/**
+ * The text and spacing roles from `globals.css`. Without this, `cn` reads text roles as colors and
+ * drops them, and does not see that a spacing role replaces another padding.
+ */
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      spacing: ["gutter", "inset", "rest"],
       text: ["display", "title", "heading", "body", "label", "eyebrow", "caption"],
     },
   },

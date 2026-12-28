@@ -24,7 +24,8 @@ const RootComponent = () => (
       disableTransitionOnChange
       storageKey="vite-ui-theme"
     >
-      <ThemeToggle className="fixed top-0 left-0 z-20 xl:hidden" />
+      {/* The offset lines the glyph up with the gutter, not its larger hit area. */}
+      <ThemeToggle className="fixed top-0 left-[calc(var(--gutter)-0.375rem)] z-20 xl:hidden" />
       <Outlet />
       <Toaster richColors />
     </ThemeProvider>

@@ -51,7 +51,7 @@ const ToolLogo = ({ tool, color }: ToolLogoProps) => {
   ) : (
     <span
       aria-hidden="true"
-      className="flex size-full items-center justify-center rounded-md border border-current text-label"
+      className="flex size-full items-center justify-center border border-current text-label"
       style={{ color }}
     >
       {tool.name}

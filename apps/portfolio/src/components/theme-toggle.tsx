@@ -109,7 +109,7 @@ export const useThemeSwitch = () => {
   };
 };
 
-/** Small pixel sun or moon button. */
+/** Small pixel sun or moon button. The background keeps the white moon visible on the snow. */
 export const ThemeToggle = ({ className }: { className?: string }) => {
   const { glyph, label, toggle } = useThemeSwitch();
 
@@ -119,7 +119,7 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
       aria-label={label}
       onClick={toggle}
       className={cn(
-        "flex size-8 items-center justify-center text-foreground transition-[color,scale] duration-150 hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-safe:active:scale-95",
+        "flex size-8 items-center justify-center bg-background text-foreground focus-ring transition-[color,scale] duration-150 hover:text-muted-foreground focus-visible:ring-inset motion-safe:active:scale-95",
         className,
       )}
     >

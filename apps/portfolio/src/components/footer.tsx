@@ -7,7 +7,7 @@ interface FooterProps {
 
 export const Footer = ({ name, className }: FooterProps) => (
   <footer className={className}>
-    <p className="px-4 py-6 text-caption text-muted-foreground sm:px-6">
+    <p className="px-gutter py-6 text-caption text-muted-foreground">
       © {name} {year}
     </p>
   </footer>
