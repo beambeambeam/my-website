@@ -46,8 +46,8 @@ export interface StickerDesign {
   src: string;
   /** Rotation in radians. */
   tilt: number;
-  /** Classes that place the sticker before it is moved. */
-  className: string;
+  /** Classes that place the sticker before it is moved. Without them, it starts where it renders. */
+  className?: string;
 }
 
 interface Point {
