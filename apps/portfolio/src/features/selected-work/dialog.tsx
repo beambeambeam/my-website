@@ -88,7 +88,7 @@ export const WorkDialog = ({ work, open, onOpenChange }: WorkDialogProps) => {
                       rel="noreferrer"
                       className={cn(buttonVariants({ variant: "outline" }), LINK_CLASSES)}
                     >
-                      <HugeiconsIcon icon={GithubIcon} strokeWidth={2} />
+                      <HugeiconsIcon icon={GithubIcon} strokeWidth={1.5} className="size-4" />
                       GitHub
                     </a>
                     <a
@@ -98,7 +98,11 @@ export const WorkDialog = ({ work, open, onOpenChange }: WorkDialogProps) => {
                       className={cn(buttonVariants(), LINK_CLASSES)}
                     >
                       Live
-                      <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2} />
+                      <HugeiconsIcon
+                        icon={ArrowUpRight01Icon}
+                        strokeWidth={1.5}
+                        className="size-4"
+                      />
                     </a>
                   </div>
                 </div>
@@ -110,7 +114,7 @@ export const WorkDialog = ({ work, open, onOpenChange }: WorkDialogProps) => {
           aria-label="Close"
           className={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), CLOSE_CLASSES)}
         >
-          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.5} />
         </DialogClose>
       </DialogContent>
     </Dialog>

@@ -35,7 +35,8 @@
 - `packages/ui/src/components/` holds shadcn components in the `base-mira` style. Add a component with `bunx shadcn add <name>` from `packages/ui`. Then run `bun run format`.
 - Wrap `buttonVariants()` in `cn` when you add classes. Alone, it keeps both classes of a conflict, such as `border-transparent` and `border-border`.
 - Do not hand-edit the generated component style. `vite.config.ts` relaxes four lint rules for this folder.
-- Use Hugeicons for all icons: `@hugeicons/react` and `@hugeicons/core-free-icons`.
+- Use Hugeicons for action icons: `@hugeicons/react` and `@hugeicons/core-free-icons`. In `apps/portfolio`, set `strokeWidth={1.5}` and `size-4`.
+- Use pixel art only for scenery, such as the sky, snow, and stickers, and for the theme toggle.
 
 # Deploy
 
