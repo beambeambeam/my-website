@@ -12,10 +12,10 @@ import { useEffect, useRef, useState } from "react";
 /** Quick to answer, with almost no overshoot. */
 const SPRING = { stiffness: 260, damping: 32 };
 
-/** Time each work stays in the center while the deck runs on its own, in ms. */
+/** Time each card stays in the center while the deck runs on its own, in ms. */
 const HOLD = 2200;
 
-/** Quiet time after the last wheel event before the deck snaps to a work, in ms. */
+/** Quiet time after the last wheel event before the deck snaps to a card, in ms. */
 const WHEEL_SETTLE = 120;
 
 /** How far a flick carries on after the release, in seconds of its speed. */
@@ -24,29 +24,44 @@ const FLICK = 0.15;
 /** Pointer travel before a press turns into a drag, in px. Below it, the press is a click. */
 const DRAG_THRESHOLD = 6;
 
-/** Distance to its target at which the deck counts as settled, in works. */
+/** Distance to its target at which the deck counts as settled, in cards. */
 const SETTLED = 0.1;
 
 interface Press {
   x: number;
   y: number;
   target: number;
-  /** Distance between two works, in px. */
+  /** Distance between two cards, in px. */
   pitch: number;
   dragging: boolean;
 }
 
+/** How far a drag moves the deck in each layout, in px. */
+const LAYOUTS = {
+  column: (_dx: number, dy: number) => dy,
+  // From the top right to the bottom left, so both axes pull it.
+  slope: (dx: number, dy: number) => dy - dx,
+};
+
+interface DeckOptions {
+  /** Takes the wheel, and stops the deck while it is off screen. */
+  ref: RefObject<HTMLElement | null>;
+  /** An element the size of one card. */
+  planeRef: RefObject<HTMLElement | null>;
+  layout: keyof typeof LAYOUTS;
+  count: number;
+  /** Distance between two cards, as a multiple of the card height. */
+  spacing: number;
+  /** Stops the deck from running on its own. */
+  paused?: boolean;
+}
+
 /**
- * Drives an endless deck of `count` works. All input moves one unbounded `target`, counted in
- * works, and `position` springs after it. `ref` takes the wheel. `spacing` is the distance between
- * two works, as a multiple of the height of `planeRef`.
+ * Drives an endless deck of `count` cards. All input moves one unbounded `target`, counted in
+ * cards, and `position` springs after it.
  */
-export const useDeck = (
-  ref: RefObject<HTMLElement | null>,
-  planeRef: RefObject<HTMLElement | null>,
-  count: number,
-  spacing: number,
-) => {
+export const useDeck = ({ ref, planeRef, layout, count, spacing, paused = false }: DeckOptions) => {
+  const getTravel = LAYOUTS[layout];
   const target = useMotionValue(0);
   const spring = useSpring(target, SPRING);
   const reduceMotion = useReducedMotion() === true;
@@ -57,7 +72,7 @@ export const useDeck = (
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const inView = useInView(ref);
-  const running = inView && !hovered && !focused && !reduceMotion;
+  const running = inView && !paused && !hovered && !focused && !reduceMotion;
 
   const pressRef = useRef<Press | null>(null);
   const settleRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -66,11 +81,11 @@ export const useDeck = (
     const goal = target.get();
 
     setActive(wrap(0, count, Math.round(value)));
-    // Between works, as in a drag or a scroll, the deck never counts as settled.
+    // Between cards, as in a drag or a scroll, the deck never counts as settled.
     setSettled(Number.isInteger(goal) && Math.abs(goal - value) < SETTLED);
   });
 
-  /** Brings a work to the center the short way around. */
+  /** Brings a card to the center the short way around. */
   const moveTo = (index: number) => {
     clearTimeout(settleRef.current);
     const current = Math.round(target.get());
@@ -103,7 +118,10 @@ export const useDeck = (
 
       event.preventDefault();
       clearTimeout(settleRef.current);
-      target.set(target.get() + event.deltaY / (planeRef.current.offsetHeight * spacing));
+
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+
+      target.set(target.get() + delta / (planeRef.current.offsetHeight * spacing));
       settleRef.current = setTimeout(() => {
         target.set(Math.round(target.get()));
       }, WHEEL_SETTLE);
@@ -168,8 +186,7 @@ export const useDeck = (
       }
 
       if (press.dragging) {
-        // The deck runs from the top right to the bottom left, so both axes pull it.
-        target.set(press.target - (dy - dx) / press.pitch);
+        target.set(press.target - getTravel(dx, dy) / press.pitch);
       }
     },
     onPointerUp: release,

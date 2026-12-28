@@ -1,13 +1,21 @@
 import { AnimatePresence, LazyMotion, domAnimation, useTransform, wrap } from "motion/react";
 import type { MotionValue } from "motion/react";
 import * as m from "motion/react-m";
-import { useRef } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 
 import { GradualBlur } from "@/components/gradual-blur";
 import { PixelatedTextSwap } from "@/components/pixelated/text-swap";
 import { works } from "@/features/selected-work/data";
 import type { Work } from "@/features/selected-work/data";
+import { DeckDots } from "@/features/selected-work/deck-dots";
 import { useDeck } from "@/features/selected-work/use-deck";
+
+/** Loads on the first open, because most visits never need it. */
+const WorkDialog = lazy(async () => {
+  const { WorkDialog: Dialog } = await import("@/features/selected-work/dialog");
+
+  return { default: Dialog };
+});
 
 /** Distance between two works, as a multiple of the card height. */
 const SPACING = 1.12;
@@ -25,10 +33,12 @@ interface DeckCardProps {
   work: Work;
   index: number;
   position: MotionValue<number>;
+  /** Brings the card to the center. */
   onSelect: (index: number) => void;
+  onOpen: () => void;
 }
 
-const DeckCard = ({ work, index, position, onSelect }: DeckCardProps) => {
+const DeckCard = ({ work, index, position, onSelect, onOpen }: DeckCardProps) => {
   const offset = useTransform(position, (value) =>
     wrap(-works.length / 2, works.length / 2, index - value),
   );
@@ -45,21 +55,20 @@ const DeckCard = ({ work, index, position, onSelect }: DeckCardProps) => {
   // Clear by the time the card jumps from one end of the deck to the other.
   const opacity = useTransform(offset, (value) => Math.min(1, works.length / 2 - Math.abs(value)));
 
-  const select = () => {
-    onSelect(index);
-  };
-
   return (
     <m.button
       type="button"
       aria-label={`${work.name}: ${work.description}`}
       style={{ transform, opacity }}
-      className="absolute inset-0 cursor-[inherit] overflow-hidden border bg-background shadow-2xl will-change-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      onClick={select}
+      className="absolute inset-0 cursor-zoom-in overflow-hidden border bg-background shadow-2xl will-change-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      onClick={() => {
+        onSelect(index);
+        onOpen();
+      }}
       onFocus={(event) => {
         // A press also focuses the card, but it may be the start of a drag.
         if (event.currentTarget.matches(":focus-visible")) {
-          select();
+          onSelect(index);
         }
       }}
     >
@@ -75,52 +84,22 @@ const DeckCard = ({ work, index, position, onSelect }: DeckCardProps) => {
   );
 };
 
-interface DeckDotProps {
-  work: Work;
-  index: number;
-  active: boolean;
-  position: MotionValue<number>;
-  onSelect: (index: number) => void;
-}
-
-/** A square that stretches into a bar as its work nears the center. */
-const DeckDot = ({ work, index, active, position, onSelect }: DeckDotProps) => {
-  const focus = useTransform(position, (value) =>
-    Math.max(0, 1 - Math.abs(wrap(-works.length / 2, works.length / 2, index - value))),
-  );
-
-  const scaleX = useTransform(focus, [0, 1], [0.375, 1]);
-  const opacity = useTransform(focus, [0, 1], [0.3, 1]);
-
-  return (
-    <button
-      type="button"
-      aria-label={`Show ${work.name}`}
-      aria-current={active}
-      className="flex size-6 cursor-pointer items-center justify-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      onClick={() => {
-        onSelect(index);
-      }}
-    >
-      <m.span
-        style={{ scaleX, opacity }}
-        className="h-1.5 w-4 bg-foreground will-change-[transform,opacity]"
-      />
-    </button>
-  );
-};
-
 /** An endless deck of works on a tilted plane. The heading names the work in the center. */
 export const SelectedWorkCard = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  /** The work in the dialog. It stays set while the dialog closes. */
+  const [opened, setOpened] = useState<Work | null>(null);
 
-  const { position, active, settled, moveTo, handlers } = useDeck(
-    sectionRef,
+  const { position, active, settled, moveTo, handlers } = useDeck({
+    ref: sectionRef,
     planeRef,
-    works.length,
-    SPACING,
-  );
+    layout: "slope",
+    count: works.length,
+    spacing: SPACING,
+    paused: open,
+  });
 
   const { name, description } = works[active];
 
@@ -148,6 +127,10 @@ export const SelectedWorkCard = () => {
                 index={index}
                 position={position}
                 onSelect={moveTo}
+                onOpen={() => {
+                  setOpened(work);
+                  setOpen(true);
+                }}
               />
             ))}
           </div>
@@ -165,18 +148,13 @@ export const SelectedWorkCard = () => {
               Selected Work
             </h2>
             {/* The negative margins line the squares up with the text, not their larger hit areas. */}
-            <div className="pointer-events-auto -my-1 -mr-1 flex">
-              {works.map((work, index) => (
-                <DeckDot
-                  key={work.name}
-                  work={work}
-                  index={index}
-                  active={index === active}
-                  position={position}
-                  onSelect={moveTo}
-                />
-              ))}
-            </div>
+            <DeckDots
+              labels={works.map((work) => work.name)}
+              active={active}
+              position={position}
+              onSelect={moveTo}
+              className="pointer-events-auto -my-1 -mr-1"
+            />
           </div>
           {/* The label of each card already has this text. */}
           <div aria-hidden="true">
@@ -201,6 +179,11 @@ export const SelectedWorkCard = () => {
           </div>
         </div>
       </section>
+      {opened !== null && (
+        <Suspense>
+          <WorkDialog work={opened} open={open} onOpenChange={setOpen} />
+        </Suspense>
+      )}
     </LazyMotion>
   );
 };

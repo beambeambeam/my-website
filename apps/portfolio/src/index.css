@@ -13,3 +13,8 @@
     }
   }
 }
+
+/* The snow behind a dialog repaints all the time, so a blur over it would never rest. */
+[data-slot="dialog-overlay"] {
+  backdrop-filter: none;
+}
