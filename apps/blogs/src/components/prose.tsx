@@ -9,8 +9,16 @@ export const proseComponents: MDXComponents = {
   Scene,
   Trigger,
   Scrub,
-  h2: ({ children }) => <h2 className="mt-12 mb-3 text-title">{children}</h2>,
-  h3: ({ children }) => <h3 className="mt-8 mb-3 text-heading">{children}</h3>,
+  h2: ({ children, id }: ComponentProps<"h2">) => (
+    <h2 id={id} className="mt-12 mb-3 scroll-mt-8 text-title">
+      {children}
+    </h2>
+  ),
+  h3: ({ children, id }: ComponentProps<"h3">) => (
+    <h3 id={id} className="mt-8 mb-3 scroll-mt-8 text-heading">
+      {children}
+    </h3>
+  ),
   p: ({ children }) => <p className="my-6 text-pretty">{children}</p>,
   a: ({ children, href }: ComponentProps<"a">) => (
     <a

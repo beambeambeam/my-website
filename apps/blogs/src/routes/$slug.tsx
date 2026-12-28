@@ -1,5 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useRef } from "react";
 
+import { ContentsRuler } from "@/components/contents-ruler";
 import { PostDate } from "@/components/post-date";
 import { proseComponents } from "@/components/prose";
 import { seo } from "@/lib/seo";
@@ -7,6 +9,7 @@ import { getPost } from "@/posts";
 
 const PostComponent = () => {
   const { slug } = Route.useParams();
+  const articleRef = useRef<HTMLElement>(null);
   const post = getPost(slug);
 
   if (!post) {
@@ -16,16 +19,19 @@ const PostComponent = () => {
   const { title, date, edited, Content } = post;
 
   return (
-    <article className="max-w-184 text-prose">
-      <div className="flex flex-wrap justify-between gap-x-6 text-body text-muted-foreground">
-        <PostDate date={date} />
-        <span>
-          Last edited <PostDate date={edited} />
-        </span>
-      </div>
-      <h1 className="mt-1 mb-8 text-display">{title}</h1>
-      <Content components={proseComponents} />
-    </article>
+    <>
+      <article ref={articleRef} className="max-w-184 text-prose">
+        <div className="flex flex-wrap justify-between gap-x-6 text-body text-muted-foreground">
+          <PostDate date={date} />
+          <span>
+            Last edited <PostDate date={edited} />
+          </span>
+        </div>
+        <h1 className="mt-1 mb-8 text-display">{title}</h1>
+        <Content components={proseComponents} />
+      </article>
+      <ContentsRuler key={slug} articleRef={articleRef} />
+    </>
   );
 };
 

@@ -3,6 +3,7 @@ import rehypeShiki from "@shikijs/rehype";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import rehypeSlug from "rehype-slug";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -19,6 +20,7 @@ export default defineConfig({
       enforce: "pre",
       ...mdx({
         rehypePlugins: [
+          rehypeSlug,
           [rehypeShiki, { themes: { light: "github-light", dark: "vesper" }, defaultColor: false }],
         ],
       }),
