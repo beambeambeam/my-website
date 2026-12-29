@@ -1,8 +1,23 @@
-import { defineTheme, glass } from "@anaarsonist/ruido";
+import { defineEffect, defineTheme, glass } from "@anaarsonist/ruido";
+import type { EffectNodes } from "@anaarsonist/ruido";
+import { room } from "@anaarsonist/ruido/effects";
 import { knock, noise, struck, tick } from "@anaarsonist/ruido/layers";
 
 /** Start of each click in the rip, in seconds. They get closer, because the last glue lets go fast. */
 const RIP_CLICKS = [0, 0.027, 0.05, 0.069, 0.085, 0.098, 0.109, 0.118];
+
+const glassRoom = room();
+
+let roomNodes: EffectNodes | undefined;
+
+/**
+ * The room of the glass theme, built once. Ruido drops the room after a second without sound and
+ * computes its whole echo again for the next cue, which costs a few ms in the middle of a move.
+ */
+const space = defineEffect({
+  ...glassRoom,
+  build: (context) => (roomNodes ??= glassRoom.build(context)),
+});
 
 /**
  * The built-in glass theme with more cues. `note` is a soft glass bar that rings longer than a tap.
@@ -13,6 +28,7 @@ const RIP_CLICKS = [0, 0.027, 0.05, 0.069, 0.085, 0.098, 0.109, 0.118];
 export const siteGlass = defineTheme({
   name: "site-glass",
   extends: glass,
+  space,
   cues: {
     note: {
       room: 1.6,
