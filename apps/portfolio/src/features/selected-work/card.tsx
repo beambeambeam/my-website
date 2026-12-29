@@ -1,4 +1,3 @@
-import { play } from "@anaarsonist/ruido";
 import { cn } from "@my-website/ui/lib/utils";
 import { AnimatePresence, LazyMotion, domAnimation, useTransform, wrap } from "motion/react";
 import type { MotionValue } from "motion/react";
@@ -12,6 +11,7 @@ import { works } from "@/features/selected-work/data";
 import type { Work } from "@/features/selected-work/data";
 import { DeckDots } from "@/features/selected-work/deck-dots";
 import { useDeck } from "@/features/selected-work/use-deck";
+import { play } from "@/features/sound/sound";
 
 /** Loads on the first open, because most visits never need it. */
 const WorkDialog = lazy(async () => {
