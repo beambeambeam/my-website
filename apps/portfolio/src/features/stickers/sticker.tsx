@@ -1,4 +1,3 @@
-import { play } from "@anaarsonist/ruido";
 import { getImageSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
 import { animate, useMotionValueEvent, useReducedMotion } from "motion/react";
@@ -6,7 +5,7 @@ import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-import { playNote, playPeel } from "@/features/sound/sound";
+import { play, playNote, playPeel } from "@/features/sound/sound";
 import { createStickerArt, renderSticker, STICKER_CELLS } from "@/features/stickers/foil";
 import type { StickerArt, StickerPose } from "@/features/stickers/foil";
 

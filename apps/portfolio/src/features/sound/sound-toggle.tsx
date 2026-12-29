@@ -1,14 +1,16 @@
-import { useBind } from "@anaarsonist/ruido/react";
 import { VolumeHighIcon, VolumeOffIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { restoreSound, saveSound } from "@/features/sound/sound";
+import { loadSound, restoreSound, saveSound } from "@/features/sound/sound";
 
-/** Turns the sounds of the site on and off. Also binds every `data-ruido` element on the page. */
+/** Turns the sounds of the site on and off. Also loads the sound engine. */
 export const SoundToggle = () => {
   const [on, setOn] = useState(restoreSound);
-  useBind();
+
+  useEffect(() => {
+    void loadSound();
+  }, []);
 
   return (
     // As wide as the page grid, so the icon lines up with its right gutter.

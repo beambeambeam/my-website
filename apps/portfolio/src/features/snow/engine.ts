@@ -1,9 +1,8 @@
-import { play } from "@anaarsonist/ruido";
 import { DIA_COLORS } from "@my-website/ui/lib/dia-colors";
 
 import { brushBank, createBank, DRAPE_ROWS, landFlake, stepBank } from "@/features/snow/bank";
 import type { Bank } from "@/features/snow/bank";
-import { playSnow } from "@/features/sound/sound";
+import { play, playSnow } from "@/features/sound/sound";
 
 /** Size of one snow pixel in CSS px. */
 export const CELL = 3;
