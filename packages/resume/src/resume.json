@@ -63,7 +63,17 @@
     "bangmodHackathon2026": {
       "shortName": "Bangmod Hackathon 2026",
       "githubUrl": "https://github.com/beambeambeam/bmhk-2026",
-      "liveUrl": "https://2026.bangmodhackathon.com"
+      "liveUrl": "https://2026.bangmodhackathon.com",
+      "resume": {
+        "name": "BangmodHackathon 2026 Platform",
+        "cvOnly": true,
+        "date": "2026",
+        "role": "Lead Full-Stack Developer.",
+        "points": [
+          "Built web/staff apps, API, and Discord bot for registration, reviews, check-in, round confirmation, and scoring.",
+          "Added Loki/Better Stack request telemetry and redacted, HMAC-signed, idempotent audit logs in PostgreSQL."
+        ]
+      }
     },
     "bangmodHackathon2025": {
       "shortName": "Bangmod Hackathon 2025",
@@ -71,6 +81,7 @@
       "liveUrl": "https://2025.bangmodhackathon.com",
       "resume": {
         "name": "BangmodHackathon 2025 Register & Staff Website",
+        "cvOnly": false,
         "date": "Aug 2025 - Nov 2025",
         "role": "Lead Web Developer.",
         "points": [
@@ -83,7 +94,18 @@
     "comcamp36": {
       "shortName": "ComCamp 36",
       "githubUrl": "https://github.com/cpe-kmutt-student/comcamp36",
-      "liveUrl": "https://36.comcamp.io"
+      "liveUrl": "https://36.comcamp.io",
+      "resume": {
+        "name": "Comcamp36 Register & Staff Website",
+        "cvOnly": true,
+        "date": "Jan 2025 - Mar 2025",
+        "role": "Lead Web Developer.",
+        "points": [
+          "Led a team of 10 to design and develop a registration website and staff website for Comcamp36.",
+          "Registered over 2,000 users within 1 month, and cut the document review process from 1 month to within a week with the staff website.",
+          "Next.js, NestJS, PostgreSQL, Supabase, Cloudflare Infrastructure and Docker."
+        ]
+      }
     }
   },
   "skills": [

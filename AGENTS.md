@@ -25,7 +25,7 @@
 
 - `packages/resume/src/resume.json` holds the content of the resume. The home page reads its jobs, skills, profile links, and project names and URLs from the same file. The casual text and images of a project are in `apps/portfolio/src/features/selected-work/data.ts`.
 - A skill shows in the resume group named in `resume` and in the home page category named in `home`. A skill with `home` also needs a logo in `apps/portfolio/src/features/lib-tools/data.ts`.
-- `packages/resume/src/resume.typ` is the layout, in Typst. The build of `apps/portfolio` renders it to `/resume.pdf`. A project shows there only when it has a `resume` entry.
+- `packages/resume/src/resume.typ` is the layout, in Typst. The build of `apps/portfolio` renders it to `/resume.pdf`, which must fit on one page, and to `/cv.pdf`, which has all projects. A project with `cvOnly` shows only in the CV.
 - This repository and the site are public, so never add a phone number.
 
 # Text

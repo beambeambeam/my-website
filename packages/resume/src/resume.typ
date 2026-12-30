@@ -1,6 +1,8 @@
+// The input `kind` is "resume" for one page, or "cv" for all projects.
 #let data = json("resume.json")
+#let is-cv = sys.inputs.kind == "cv"
 
-#set document(title: data.name + " – Resume", author: data.name)
+#set document(title: data.name + if is-cv { " – CV" } else { " – Resume" }, author: data.name)
 #set page(paper: "a4", margin: (x: 0.5in, top: 0.4in, bottom: 0.5in))
 #set text(font: "TeX Gyre Termes", size: 11pt, lang: "en", overhang: false)
 #set par(justify: true, leading: 0.52em, spacing: 0.72em)
@@ -51,7 +53,7 @@
 ]
 
 = Projects
-#for project in data.projects.values().filter(project => "resume" in project) [
+#for project in data.projects.values().filter(project => is-cv or not project.resume.cvOnly) [
   == #project.resume.name #text(size: 10pt, weight: "regular")[(#link(project.githubUrl)[GitHub]#separator#link(project.liveUrl)[Website])] #h(1fr) #project.resume.date
   #project.resume.role
   #points(project.resume.points)
