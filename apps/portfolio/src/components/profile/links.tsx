@@ -27,7 +27,7 @@ const links: Link[] = [
     text: "supawitmarayat@gmail.com",
     href: "mailto:supawitmarayat@gmail.com",
   },
-  { label: "Resume", text: "Soon" },
+  { label: "Resume", text: "/resume.pdf", href: "/resume.pdf" },
 ];
 
 /** Base pixel block size in px. */

@@ -1,0 +1,22 @@
+{
+  "name": "@my-website/resume",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./resume.json": "./src/resume.json",
+    "./vite": "./src/plugin.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0"
+  },
+  "devDependencies": {
+    "@my-website/config": "workspace:*",
+    "@types/node": "^26.6.12",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
