@@ -1,3 +1,4 @@
+import { email, links as profileLinks } from "@my-website/resume/resume.json";
 import { PixelatedSwap } from "@my-website/ui/components/pixelated-swap";
 import { getElementSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
@@ -12,21 +13,8 @@ interface Link {
 }
 
 const links: Link[] = [
-  {
-    label: "GitHub",
-    text: "github.com/beambeambeam",
-    href: "https://github.com/beambeambeam",
-  },
-  {
-    label: "LinkedIn",
-    text: "/in/supawit-marayat",
-    href: "https://linkedin.com/in/supawit-marayat/",
-  },
-  {
-    label: "Email",
-    text: "supawitmarayat@gmail.com",
-    href: "mailto:supawitmarayat@gmail.com",
-  },
+  ...profileLinks.map(({ label, text, url }) => ({ label, text, href: url })),
+  { label: "Email", text: email, href: `mailto:${email}` },
   { label: "Resume", text: "/resume.pdf", href: "/resume.pdf" },
 ];
 
