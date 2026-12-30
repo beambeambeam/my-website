@@ -1,3 +1,4 @@
+import { skills } from "@my-website/resume/resume.json";
 import {
   siAngular,
   siCloudflare,
@@ -43,147 +44,87 @@ export interface ToolCategory {
   tools: Tool[];
 }
 
-export const toolCategories: ToolCategory[] = [
+/** The logo of each skill in `resume.json` that has a `home` category. */
+const logos: Tool[] = [
   {
-    label: "Languages",
-    tools: [
-      {
-        name: "TypeScript",
-        color: "#3178C6",
-        icon: siTypescript,
-        colorSrc: "/statics/tools/color/typescript.svg",
-      },
-      {
-        name: "Python",
-        color: "#3776AB",
-        icon: siPython,
-        colorSrc: "/statics/tools/color/python.svg",
-      },
-      {
-        name: "C#",
-        color: "#68217A",
-        svgSrc: "/statics/tools/csharp.svg",
-        colorSrc: "/statics/tools/color/csharp.svg",
-      },
-    ],
+    name: "TypeScript",
+    color: "#3178C6",
+    icon: siTypescript,
+    colorSrc: "/statics/tools/color/typescript.svg",
   },
+  { name: "Python", color: "#3776AB", icon: siPython, colorSrc: "/statics/tools/color/python.svg" },
   {
-    label: "Frontend",
-    tools: [
-      {
-        name: "React",
-        color: "#61DAFB",
-        icon: siReact,
-        colorSrc: "/statics/tools/color/react.svg",
-      },
-      {
-        name: "Angular",
-        color: "#DD0031",
-        icon: siAngular,
-        colorSrc: "/statics/tools/color/angular.svg",
-      },
-      { name: "Next.js", color: "var(--foreground)", icon: siNextdotjs },
-      {
-        name: "Tailwind CSS",
-        color: "#06B6D4",
-        icon: siTailwindcss,
-        colorSrc: "/statics/tools/color/tailwindcss.svg",
-      },
-      {
-        name: "Redux",
-        color: "#764ABC",
-        icon: siRedux,
-        colorSrc: "/statics/tools/color/redux.svg",
-      },
-      { name: "TanStack", color: "#ECE8D1", icon: siTanstack },
-      { name: "shadcn/ui", color: "var(--foreground)", icon: siShadcnui },
-      { name: "Zod", color: "#408AFF", icon: siZod, colorSrc: "/statics/tools/color/zod.svg" },
-    ],
+    name: "C#",
+    color: "#68217A",
+    svgSrc: "/statics/tools/csharp.svg",
+    colorSrc: "/statics/tools/color/csharp.svg",
   },
+  { name: "React", color: "#61DAFB", icon: siReact, colorSrc: "/statics/tools/color/react.svg" },
   {
-    label: "Mobile",
-    tools: [
-      {
-        name: "Kotlin",
-        color: "#7F52FF",
-        icon: siKotlin,
-        colorSrc: "/statics/tools/color/kotlin.svg",
-      },
-      {
-        name: "Swift",
-        color: "#F05138",
-        icon: siSwift,
-        colorSrc: "/statics/tools/color/swift.svg",
-      },
-      {
-        name: "React Native",
-        color: "#61DAFB",
-        icon: siReact,
-        colorSrc: "/statics/tools/color/react.svg",
-      },
-      { name: "Expo", color: "var(--foreground)", icon: siExpo },
-    ],
+    name: "Angular",
+    color: "#DD0031",
+    icon: siAngular,
+    colorSrc: "/statics/tools/color/angular.svg",
   },
+  { name: "Next.js", color: "var(--foreground)", icon: siNextdotjs },
   {
-    label: "Backend",
-    tools: [
-      {
-        name: "NestJS",
-        color: "#E0234E",
-        icon: siNestjs,
-        colorSrc: "/statics/tools/color/nestjs.svg",
-      },
-      {
-        name: "PostgreSQL",
-        color: "#4169E1",
-        icon: siPostgresql,
-        colorSrc: "/statics/tools/color/postgresql.svg",
-      },
-      { name: "Hono", color: "#FF5B00", icon: siHono, colorSrc: "/statics/tools/color/hono.svg" },
-      {
-        name: "Node.js",
-        color: "#5FA04E",
-        icon: siNodedotjs,
-        colorSrc: "/statics/tools/color/nodejs.svg",
-      },
-      {
-        name: ".NET",
-        color: "#512BD4",
-        icon: siDotnet,
-        colorSrc: "/statics/tools/color/dotnet.svg",
-      },
-      { name: "Drizzle", color: "#C5F74F", icon: siDrizzle },
-    ],
+    name: "Tailwind CSS",
+    color: "#06B6D4",
+    icon: siTailwindcss,
+    colorSrc: "/statics/tools/color/tailwindcss.svg",
   },
+  { name: "Redux", color: "#764ABC", icon: siRedux, colorSrc: "/statics/tools/color/redux.svg" },
+  { name: "TanStack", color: "#ECE8D1", icon: siTanstack },
+  { name: "shadcn/ui", color: "var(--foreground)", icon: siShadcnui },
+  { name: "Zod", color: "#408AFF", icon: siZod, colorSrc: "/statics/tools/color/zod.svg" },
+  { name: "Kotlin", color: "#7F52FF", icon: siKotlin, colorSrc: "/statics/tools/color/kotlin.svg" },
+  { name: "Swift", color: "#F05138", icon: siSwift, colorSrc: "/statics/tools/color/swift.svg" },
   {
-    label: "Tools",
-    tools: [
-      {
-        name: "Docker",
-        color: "#2496ED",
-        icon: siDocker,
-        colorSrc: "/statics/tools/color/docker.svg",
-      },
-      {
-        name: "Figma",
-        color: "#F24E1E",
-        icon: siFigma,
-        colorSrc: "/statics/tools/color/figma.svg",
-      },
-      { name: "Git", color: "#F05032", icon: siGit, colorSrc: "/statics/tools/color/git.svg" },
-      {
-        name: "Cloudflare",
-        color: "#F38020",
-        icon: siCloudflare,
-        colorSrc: "/statics/tools/color/cloudflare.svg",
-      },
-      { name: "Vitest", color: "#00FF74", icon: siVitest },
-      {
-        name: "Playwright",
-        color: "#2EAD33",
-        svgSrc: "/statics/tools/playwright.svg",
-        colorSrc: "/statics/tools/color/playwright.svg",
-      },
-    ],
+    name: "React Native",
+    color: "#61DAFB",
+    icon: siReact,
+    colorSrc: "/statics/tools/color/react.svg",
+  },
+  { name: "Expo", color: "var(--foreground)", icon: siExpo },
+  { name: "NestJS", color: "#E0234E", icon: siNestjs, colorSrc: "/statics/tools/color/nestjs.svg" },
+  {
+    name: "PostgreSQL",
+    color: "#4169E1",
+    icon: siPostgresql,
+    colorSrc: "/statics/tools/color/postgresql.svg",
+  },
+  { name: "Hono", color: "#FF5B00", icon: siHono, colorSrc: "/statics/tools/color/hono.svg" },
+  {
+    name: "Node.js",
+    color: "#5FA04E",
+    icon: siNodedotjs,
+    colorSrc: "/statics/tools/color/nodejs.svg",
+  },
+  { name: ".NET", color: "#512BD4", icon: siDotnet, colorSrc: "/statics/tools/color/dotnet.svg" },
+  { name: "Drizzle", color: "#C5F74F", icon: siDrizzle },
+  { name: "Docker", color: "#2496ED", icon: siDocker, colorSrc: "/statics/tools/color/docker.svg" },
+  { name: "Figma", color: "#F24E1E", icon: siFigma, colorSrc: "/statics/tools/color/figma.svg" },
+  { name: "Git", color: "#F05032", icon: siGit, colorSrc: "/statics/tools/color/git.svg" },
+  {
+    name: "Cloudflare",
+    color: "#F38020",
+    icon: siCloudflare,
+    colorSrc: "/statics/tools/color/cloudflare.svg",
+  },
+  { name: "Vitest", color: "#00FF74", icon: siVitest },
+  {
+    name: "Playwright",
+    color: "#2EAD33",
+    svgSrc: "/statics/tools/playwright.svg",
+    colorSrc: "/statics/tools/color/playwright.svg",
   },
 ];
+
+const categories = ["Languages", "Frontend", "Mobile", "Backend", "Tools"];
+
+export const toolCategories: ToolCategory[] = categories.map((label) => ({
+  label,
+  tools: skills
+    .filter(({ home }) => home === label)
+    .flatMap(({ name }) => logos.filter((logo) => logo.name === name)),
+}));

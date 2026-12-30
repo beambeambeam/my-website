@@ -1,4 +1,4 @@
-import { experiences } from "@/features/experience/data";
+import { jobs } from "@my-website/resume/resume.json";
 
 /** The month and year each fill one column of the parent grid. */
 const ExperienceDate = ({ date }: { date: string }) => {
@@ -6,7 +6,7 @@ const ExperienceDate = ({ date }: { date: string }) => {
 
   return (
     <>
-      <span>{month}</span>
+      <span>{month.slice(0, 3)}</span>
       <span>{year}</span>
     </>
   );
@@ -33,9 +33,9 @@ export const ExperienceCard = () => (
   <div className="@container flex flex-col gap-1 pt-inset pb-1">
     <h2 className="px-gutter text-eyebrow text-muted-foreground uppercase">Experience</h2>
     <ul className="group/list">
-      {experiences.map(({ company, start, end, role }) => (
+      {jobs.map(({ shortName, start, end, role }) => (
         <li
-          key={company}
+          key={shortName}
           className="flex cursor-default flex-col gap-1 px-gutter py-3 transition-opacity duration-200 group-hover/list:not-hover:opacity-30 @md:flex-row @md:items-start @md:gap-4"
         >
           {/* All rows share six columns. A past job leaves the first one empty, and closes it when
@@ -54,7 +54,7 @@ export const ExperienceCard = () => (
             )}
           </p>
           <div className="flex min-w-0 flex-1 flex-col @min-[39rem]:flex-row @min-[39rem]:justify-between @min-[39rem]:gap-4">
-            <h3 className="text-heading">{company}</h3>
+            <h3 className="text-heading">{shortName}</h3>
             <p className="text-lead text-muted-foreground">{role}</p>
           </div>
         </li>

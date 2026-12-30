@@ -21,6 +21,13 @@
 - `apps/blogs/src/components/prose.tsx` styles the Markdown, so do not put classes in a post.
 - To connect text to a demo, wrap both in `<Scene>`. `<Trigger to="name">` plays a cue, and the demo reads it with `useScene`. `<Scrub name="value">` is a number that the reader drags. Set its first value with `initial` on the `Scene`.
 
+# Resume
+
+- `packages/resume/src/resume.json` holds the content of the resume. The home page reads its jobs, skills, profile links, and project names and URLs from the same file. The casual text and images of a project are in `apps/portfolio/src/features/selected-work/data.ts`.
+- A skill shows in the resume group named in `resume` and in the home page category named in `home`. A skill with `home` also needs a logo in `apps/portfolio/src/features/lib-tools/data.ts`.
+- `packages/resume/src/resume.typ` is the layout, in Typst. The build of `apps/portfolio` renders it to `/resume.pdf`, which must fit on one page, and to `/cv.pdf`, which has all projects. A project with `cvOnly` shows only in the CV.
+- This repository and the site are public, so never add a phone number.
+
 # Text
 
 - `packages/ui/src/styles/globals.css` defines the text roles: `text-display`, `text-title`, `text-heading`, `text-lead`, `text-prose`, `text-body`, `text-label`, `text-eyebrow`, and `text-caption`. In the apps, use a role for all text. Do not use `text-sm`, `text-[13px]`, `leading-*`, or `tracking-*`.

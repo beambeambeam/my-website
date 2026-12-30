@@ -1,3 +1,4 @@
+import { email, links as profileLinks } from "@my-website/resume/resume.json";
 import { PixelatedSwap } from "@my-website/ui/components/pixelated-swap";
 import { getElementSource } from "@my-website/ui/lib/pixel-sweep";
 import { cn } from "@my-website/ui/lib/utils";
@@ -9,25 +10,20 @@ interface Link {
   text: string;
   /** Without it, the row goes nowhere, so it does not react to the pointer. */
   href?: string;
+  /** The file name to save as. Without it, the link opens. */
+  download?: string;
 }
 
 const links: Link[] = [
+  ...profileLinks.map(({ label, text, url }) => ({ label, text, href: url })),
+  { label: "Email", text: email, href: `mailto:${email}` },
   {
-    label: "GitHub",
-    text: "github.com/beambeambeam",
-    href: "https://github.com/beambeambeam",
+    label: "Resume",
+    text: "/resume.pdf",
+    href: "/resume.pdf",
+    download: "supawit-marayat-resume.pdf",
   },
-  {
-    label: "LinkedIn",
-    text: "/in/supawit-marayat",
-    href: "https://linkedin.com/in/supawit-marayat/",
-  },
-  {
-    label: "Email",
-    text: "supawitmarayat@gmail.com",
-    href: "mailto:supawitmarayat@gmail.com",
-  },
-  { label: "Resume", text: "Soon" },
+  { label: "CV", text: "/cv.pdf", href: "/cv.pdf" },
 ];
 
 /** Base pixel block size in px. */
@@ -36,12 +32,13 @@ const SWEEP_UNIT = 14;
 const getSquareSource = async (element: HTMLElement) => await getElementSource(element, SWEEP_UNIT);
 
 /** On hover or keyboard focus, the text slides over and a square builds up in pixels before it. */
-const ProfileLink = ({ label, text, href }: Link) => {
+const ProfileLink = ({ label, text, href, download }: Link) => {
   const [active, setActive] = useState(false);
 
   return (
     <a
       href={href}
+      download={download}
       data-ruido={href === undefined ? undefined : "tap"}
       {...(href?.startsWith("http") === true && { target: "_blank", rel: "noreferrer" })}
       onPointerEnter={() => {

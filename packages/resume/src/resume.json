@@ -1,0 +1,310 @@
+{
+  "name": "Supawit Marayat",
+  "location": "Bangkok, Thailand",
+  "email": "supawitmarayat@gmail.com",
+  "links": [
+    {
+      "label": "GitHub",
+      "text": "github.com/beambeambeam",
+      "url": "https://github.com/beambeambeam"
+    },
+    {
+      "label": "LinkedIn",
+      "text": "/in/supawit-marayat",
+      "url": "https://linkedin.com/in/supawit-marayat"
+    }
+  ],
+  "education": {
+    "school": "King Mongkut’s University of Technology Thonburi",
+    "date": "Expected Graduation : May 2028",
+    "degree": "Bachelor of Computer Engineering",
+    "points": [
+      "THE PETCHRA PRA JOM KLAO Undergraduate, Creativity and Innovation Scholarship.",
+      "Course: Computer Programming, Data Structure, Algorithms, Database Systems, Data models, Software Engineering, Machine Learning and Operating Systems"
+    ]
+  },
+  "jobs": [
+    {
+      "company": "Agoda",
+      "shortName": "Agoda",
+      "start": "June 2026",
+      "role": "Software Engineer Intern",
+      "terms": "Internship, Thailand",
+      "points": [
+        "Enabled hotel partners to calculate final promotion prices by developing a pricing calculator with a C#/.NET backend and TypeScript frontend.",
+        "Modernized and rebranded the internal partner portal by migrating it from `ycs.agoda.com` to `portal.agoda.com`, introducing a new visual design and enabling controlled feature rollouts through feature flags."
+      ]
+    },
+    {
+      "company": "Department of Computer Engineering - KMUTT",
+      "shortName": "CPE KMUTT",
+      "start": "Jan 2026",
+      "role": "Fullstack Web Developer",
+      "terms": "Part-time, Remote",
+      "points": [
+        "Maintained 99.99% uptime for internal departmental websites serving 100+ monthly users through system maintenance and ongoing updates.",
+        "Improved maintainability of legacy Next.js components by migrating them to align with current development practices."
+      ]
+    },
+    {
+      "company": "Wirabyte CO.,LTD",
+      "shortName": "Wirabyte",
+      "start": "July 2024",
+      "end": "June 2026",
+      "role": "Frontend Developer",
+      "terms": "Part-time",
+      "points": [
+        "Delivered a custom paperwork digitization system for client workflows using Next.js, NestJS, and PostgreSQL, reducing manual paperwork time by 24% through e-signatures, digital archiving, and automated document processing.",
+        "Modernized client applications by migrating legacy Next.js and React modules to Angular, improving response times by 30%, reducing server load, and strengthening maintainability and type safety."
+      ]
+    }
+  ],
+  "projects": {
+    "bangmodHackathon2026": {
+      "shortName": "Bangmod Hackathon 2026",
+      "githubUrl": "https://github.com/beambeambeam/bmhk-2026",
+      "liveUrl": "https://2026.bangmodhackathon.com",
+      "resume": {
+        "name": "BangmodHackathon 2026 Platform",
+        "cvOnly": true,
+        "date": "2026",
+        "role": "Lead Full-Stack Developer.",
+        "points": [
+          "Built web/staff apps, API, and Discord bot for registration, reviews, check-in, round confirmation, and scoring.",
+          "Added Loki/Better Stack request telemetry and redacted, HMAC-signed, idempotent audit logs in PostgreSQL."
+        ]
+      }
+    },
+    "bangmodHackathon2025": {
+      "shortName": "Bangmod Hackathon 2025",
+      "githubUrl": "https://github.com/cpe-kmutt-student/bmhk-2025",
+      "liveUrl": "https://2025.bangmodhackathon.com",
+      "resume": {
+        "name": "BangmodHackathon 2025 Register & Staff Website",
+        "cvOnly": false,
+        "date": "Aug 2025 - Nov 2025",
+        "role": "Lead Web Developer.",
+        "points": [
+          "Led a 6-member team in delivering a full-stack Discord community management platform for Bangmod Hackathon 2025 using bot-driven automation, an admin dashboard, and moderation, role-management, activity-tracking, and reporting workflows.",
+          "Supported 300+ team registrations and 1,200+ participants, delivered 1,000+ personalized PDF certificates, and achieved 99.99% uptime by coordinating nationwide contest operations and certificate generation.",
+          "Monorepo, Next.js, Hono, PostgreSQL, Cloudflare Infrastructure and Docker."
+        ]
+      }
+    },
+    "comcamp36": {
+      "shortName": "ComCamp 36",
+      "githubUrl": "https://github.com/cpe-kmutt-student/comcamp36",
+      "liveUrl": "https://36.comcamp.io",
+      "resume": {
+        "name": "Comcamp36 Register & Staff Website",
+        "cvOnly": true,
+        "date": "Jan 2025 - Mar 2025",
+        "role": "Lead Web Developer.",
+        "points": [
+          "Led a team of 10 to design and develop a registration website and staff website for Comcamp36.",
+          "Registered over 2,000 users within 1 month, and cut the document review process from 1 month to within a week with the staff website.",
+          "Next.js, NestJS, PostgreSQL, Supabase, Cloudflare Infrastructure and Docker."
+        ]
+      }
+    }
+  },
+  "skills": [
+    {
+      "name": "JavaScript",
+      "resume": "Languages"
+    },
+    {
+      "name": "TypeScript",
+      "resume": "Languages",
+      "home": "Languages"
+    },
+    {
+      "name": "C#",
+      "resume": "Languages",
+      "home": "Languages"
+    },
+    {
+      "name": "HTML",
+      "resume": "Languages"
+    },
+    {
+      "name": "CSS",
+      "resume": "Languages"
+    },
+    {
+      "name": "Python",
+      "resume": "Languages",
+      "home": "Languages"
+    },
+    {
+      "name": "SQL",
+      "resume": "Languages"
+    },
+    {
+      "name": "Docker",
+      "resume": "Tools",
+      "home": "Tools"
+    },
+    {
+      "name": "Git",
+      "resume": "Tools",
+      "home": "Tools"
+    },
+    {
+      "name": "GitHub",
+      "resume": "Tools"
+    },
+    {
+      "name": "GitLab",
+      "resume": "Tools"
+    },
+    {
+      "name": "GitHub Actions",
+      "resume": "Tools"
+    },
+    {
+      "name": "Cloudflare",
+      "resumeName": "Cloudflare Infrastructure",
+      "resume": "Tools",
+      "home": "Tools"
+    },
+    {
+      "name": "Figma",
+      "resume": "Tools",
+      "home": "Tools"
+    },
+    {
+      "name": "Turborepo",
+      "resume": "Tools"
+    },
+    {
+      "name": "Vitest",
+      "resume": "Tools",
+      "home": "Tools"
+    },
+    {
+      "name": "Viteplus",
+      "resume": "Tools"
+    },
+    {
+      "name": "Playwright",
+      "resume": "Tools",
+      "home": "Tools"
+    },
+    {
+      "name": "React",
+      "resumeName": "React.js",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "Next.js",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "React Flow",
+      "resume": "Libraries/Frameworks"
+    },
+    {
+      "name": "React Native",
+      "resume": "Libraries/Frameworks",
+      "home": "Mobile"
+    },
+    {
+      "name": "Expo",
+      "resume": "Libraries/Frameworks",
+      "home": "Mobile"
+    },
+    {
+      "name": "Angular",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "TanStack",
+      "resumeName": "TanStack Query/Table/Form",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "React Hook Form",
+      "resume": "Libraries/Frameworks"
+    },
+    {
+      "name": "Tailwind CSS",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "shadcn/ui",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "Ant Design",
+      "resume": "Libraries/Frameworks"
+    },
+    {
+      "name": "Redux",
+      "resumeName": "Redux/Redux Toolkit",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "Zustand",
+      "resume": "Libraries/Frameworks"
+    },
+    {
+      "name": "Zod",
+      "resume": "Libraries/Frameworks",
+      "home": "Frontend"
+    },
+    {
+      "name": "NestJS",
+      "resume": "Libraries/Frameworks",
+      "home": "Backend"
+    },
+    {
+      "name": "Hono",
+      "resume": "Libraries/Frameworks",
+      "home": "Backend"
+    },
+    {
+      "name": "Elysia",
+      "resume": "Libraries/Frameworks"
+    },
+    {
+      "name": ".NET",
+      "resume": "Libraries/Frameworks",
+      "home": "Backend"
+    },
+    {
+      "name": "Drizzle",
+      "resumeName": "Drizzle ORM",
+      "resume": "Libraries/Frameworks",
+      "home": "Backend"
+    },
+    {
+      "name": "Prisma ORM",
+      "resume": "Libraries/Frameworks"
+    },
+    {
+      "name": "PostgreSQL",
+      "resume": "Libraries/Frameworks",
+      "home": "Backend"
+    },
+    {
+      "name": "Kotlin",
+      "home": "Mobile"
+    },
+    {
+      "name": "Swift",
+      "home": "Mobile"
+    },
+    {
+      "name": "Node.js",
+      "home": "Backend"
+    }
+  ]
+}

@@ -16,6 +16,7 @@
     "@anaarsonist/ruido": "^0.2.4",
     "@hugeicons/core-free-icons": "^4.5.0",
     "@hugeicons/react": "^1.1.11",
+    "@my-website/resume": "workspace:*",
     "@my-website/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.171.0",

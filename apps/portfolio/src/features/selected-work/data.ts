@@ -1,3 +1,5 @@
+import { projects } from "@my-website/resume/resume.json";
+
 import type { GradientGlow } from "@/components/pixelated/gradient";
 
 /** Tools with a full-color logo, which a sticker needs. */
@@ -35,15 +37,15 @@ export interface Work {
 /** At least three, because the deck shows each one twice and needs six cards to have no gaps. */
 export const works: Work[] = [
   {
-    name: "Bangmod Hackathon 2026",
+    name: projects.bangmodHackathon2026.shortName,
     description: "Led a very big team, with more traffic than last year.",
     details: [
       "I led a very big team to build the website, staff app, API, and Discord bot. We moved a lot of our workflow from paper to online.",
       "It got more traffic than last year.",
     ],
     tools: [tools.typescript, tools.react, tools.tailwind, tools.postgresql, tools.docker],
-    githubUrl: "https://github.com/beambeambeam/bmhk-2026",
-    liveUrl: "https://2026.bangmodhackathon.com",
+    githubUrl: projects.bangmodHackathon2026.githubUrl,
+    liveUrl: projects.bangmodHackathon2026.liveUrl,
     coverSrc: "/statics/works/bmhk-2026-web-1.webp",
     coverClassName: "top-[16%] left-[14%] w-full",
     backdrop: {
@@ -87,7 +89,7 @@ export const works: Work[] = [
     ],
   },
   {
-    name: "Bangmod Hackathon 2025",
+    name: projects.bangmodHackathon2025.shortName,
     description: "Led a team of 6. 300+ teams and 1,200+ participants.",
     details: [
       "I led a team of 6 as lead web developer.",
@@ -101,8 +103,8 @@ export const works: Work[] = [
       tools.cloudflare,
       tools.docker,
     ],
-    githubUrl: "https://github.com/cpe-kmutt-student/bmhk-2025",
-    liveUrl: "https://2025.bangmodhackathon.com",
+    githubUrl: projects.bangmodHackathon2025.githubUrl,
+    liveUrl: projects.bangmodHackathon2025.liveUrl,
     coverSrc: "/statics/works/bmhk-2025-web-1.webp",
     coverClassName: "top-[20%] right-[12%] w-full",
     backdrop: {
@@ -120,7 +122,7 @@ export const works: Work[] = [
     ],
   },
   {
-    name: "ComCamp 36",
+    name: projects.comcamp36.shortName,
     description: "Led a team of 10. 2,000+ users in one month.",
     details: [
       "I led a team of 10 to design and build the registration site and staff app.",
@@ -134,8 +136,8 @@ export const works: Work[] = [
       tools.cloudflare,
       tools.docker,
     ],
-    githubUrl: "https://github.com/cpe-kmutt-student/comcamp36",
-    liveUrl: "https://36.comcamp.io",
+    githubUrl: projects.comcamp36.githubUrl,
+    liveUrl: projects.comcamp36.liveUrl,
     coverSrc: "/statics/works/comcamp36-web-1.webp",
     coverClassName: "top-[22%] left-[10%] w-4/5",
     backdrop: {
