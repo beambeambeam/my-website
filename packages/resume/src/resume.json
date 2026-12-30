@@ -25,17 +25,6 @@
   },
   "jobs": [
     {
-      "company": "Agoda",
-      "shortName": "Agoda",
-      "start": "June 2026",
-      "role": "Software Engineer Intern",
-      "terms": "Internship, Thailand",
-      "points": [
-        "Enabled hotel partners to calculate final promotion prices by developing a pricing calculator with a C#/.NET backend and TypeScript frontend.",
-        "Modernized and rebranded the internal partner portal by migrating it from `ycs.agoda.com` to `portal.agoda.com`, introducing a new visual design and enabling controlled feature rollouts through feature flags."
-      ]
-    },
-    {
       "company": "Department of Computer Engineering - KMUTT",
       "shortName": "CPE KMUTT",
       "start": "Jan 2026",
@@ -44,6 +33,18 @@
       "points": [
         "Maintained 99.99% uptime for internal departmental websites serving 100+ monthly users through system maintenance and ongoing updates.",
         "Improved maintainability of legacy Next.js components by migrating them to align with current development practices."
+      ]
+    },
+    {
+      "company": "Agoda",
+      "shortName": "Agoda",
+      "start": "June 2026",
+      "end": "Dec 2026",
+      "role": "Software Engineer Intern",
+      "terms": "Internship, Thailand",
+      "points": [
+        "Enabled hotel partners to calculate final promotion prices by developing a pricing calculator with a C#/.NET backend and TypeScript frontend.",
+        "Modernized and rebranded the internal partner portal by migrating it from `ycs.agoda.com` to `portal.agoda.com`, introducing a new visual design and enabling controlled feature rollouts through feature flags."
       ]
     },
     {
