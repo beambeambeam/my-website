@@ -44,7 +44,8 @@
       "terms": "Internship, Thailand",
       "points": [
         "Enabled hotel partners to calculate final promotion prices by developing a pricing calculator with a C#/.NET backend and TypeScript frontend.",
-        "Modernized and rebranded the internal partner portal by migrating it from `ycs.agoda.com` to `portal.agoda.com`, introducing a new visual design and enabling controlled feature rollouts through feature flags."
+        "Modernized and rebranded the internal partner portal by migrating it from `ycs.agoda.com` to `portal.agoda.com`, introducing a new visual design and enabling controlled feature rollouts through feature flags.",
+        "Extended internship to join the team setting Kotlin coding standards across Agoda, building a project template adopted by the internal tooling team."
       ]
     },
     {
